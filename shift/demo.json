@@ -1,0 +1,100 @@
+{
+  "alerts": {
+    "alerts": [
+      {
+        "fingerprint": "pod-a",
+        "status": "firing",
+        "startsAt": "2026-12-18T02:00:00Z",
+        "labels": {
+          "alertname": "HighLatency",
+          "service": "checkout",
+          "environment": "demo",
+          "severity": "critical"
+        }
+      },
+      {
+        "fingerprint": "pod-b",
+        "status": "firing",
+        "startsAt": "2026-12-18T02:00:00Z",
+        "labels": {
+          "alertname": "HighLatency",
+          "service": "checkout",
+          "environment": "demo",
+          "severity": "critical"
+        }
+      },
+      {
+        "fingerprint": "pod-b",
+        "status": "firing",
+        "startsAt": "2026-12-18T02:00:00Z",
+        "labels": {
+          "alertname": "HighLatency",
+          "service": "checkout",
+          "environment": "demo",
+          "severity": "critical"
+        }
+      }
+    ]
+  },
+  "drift": [
+    {
+      "kind": "Deployment",
+      "metadata": {
+        "name": "checkout"
+      },
+      "spec": {
+        "replicas": 4,
+        "template": {
+          "spec": {
+            "containers": [
+              {
+                "name": "checkout",
+                "image": "checkout:v1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "kind": "Deployment",
+      "metadata": {
+        "name": "checkout"
+      },
+      "spec": {
+        "replicas": 2,
+        "template": {
+          "spec": {
+            "containers": [
+              {
+                "name": "checkout",
+                "image": "checkout:v1"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "prs": [
+    {
+      "pr": {
+        "number": 17,
+        "head": {
+          "sha": "demo-head"
+        },
+        "html_url": "demo/checkout/pull/17"
+      },
+      "checks": [
+        {
+          "head_sha": "demo-head",
+          "name": "manifest test",
+          "conclusion": "failure",
+          "output": {
+            "title": "checkout should have four replicas"
+          }
+        }
+      ]
+    }
+  ]
+}
