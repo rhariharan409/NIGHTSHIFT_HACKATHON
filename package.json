@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "tsx quickstart.ts",
+    "start": "tsx shift/run.ts",
+    "smoke": "tsx quickstart.ts",
+    "test": "tsx --test shift/detect.test.ts",
+    "publish:reviewed": "tsx shift/publish.ts",
     "typecheck": "tsc --noEmit",
     "validate": "omega validate --spec omega.agent.json --json",
     "workflow": "omega workflow run omega.workflow.json --input \"hello\" --json",
@@ -14,7 +17,8 @@
   "dependencies": {
     "@future-agi/omega-core": "^1.5.0",
     "@future-agi/omega-memory": "^1.5.0",
-    "@future-agi/omega-sdk": "^1.5.0"
+    "@future-agi/omega-sdk": "^1.5.0",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/node": "^22.15.21",

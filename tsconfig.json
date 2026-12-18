@@ -6,11 +6,13 @@
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "resolveJsonModule": true,
     "types": [
       "node"
     ]
   },
   "include": [
+    "shift/**/*.ts",
     "quickstart.ts",
     "tools.ts",
     "skills.ts",
