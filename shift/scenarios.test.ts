@@ -5,6 +5,7 @@ import { parseDepsOutputs } from "./scenarios/deps.js";
 import { parseTap, analyzeRuns } from "./scenarios/flaky.js";
 import { filterSafeUpdates } from "./scenarios/depfix.js";
 import { evaluateFixDecision } from "./scenarios/flakyfix.js";
+import { evaluateTechDebtFixDecision } from "./scenarios/techdebtfix.js";
 import type { Finding } from "./detect.js";
 
 test("parseTechDebtContent parses files correctly", () => {
@@ -82,4 +83,11 @@ test("evaluateFixDecision decides pass or fail correctly", () => {
 
   const someFailing = [true, true, false, true, true, true, true, true, true, true];
   assert.equal(evaluateFixDecision(someFailing), false);
+});
+
+test("evaluateTechDebtFixDecision decides pass or fail correctly", () => {
+  assert.equal(evaluateTechDebtFixDecision(true, true), true);
+  assert.equal(evaluateTechDebtFixDecision(true, false), false);
+  assert.equal(evaluateTechDebtFixDecision(false, true), false);
+  assert.equal(evaluateTechDebtFixDecision(false, false), false);
 });

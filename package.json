@@ -14,7 +14,8 @@
     "check:scaffold": "tsx scripts/check-scaffold.ts",
     "prepack": "npm run check:scaffold",
     "deps:fix": "tsx shift/scenarios/depfix.ts",
-    "flaky:fix": "tsx shift/scenarios/flakyfix.ts"
+    "flaky:fix": "tsx shift/scenarios/flakyfix.ts",
+    "techdebt:fix": "tsx shift/scenarios/techdebtfix.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.5.0",
