@@ -29,7 +29,7 @@ export function parseTechDebtContent(content: string, relPath: string): Finding 
   const todoCount = todoMatches ? todoMatches.length : 0;
 
   const evidence = `${lines} lines, ${anyCount} ': any', ${todoCount} TODO/FIXME`;
-  const action = (anyCount > 0 || todoCount > 0 || lines > 300)
+  const action = (lines > 300 || todoCount > 0)
     ? "Needs human review"
     : "Safe to auto-fix";
 
