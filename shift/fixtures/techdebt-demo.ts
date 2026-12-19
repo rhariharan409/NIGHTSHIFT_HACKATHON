@@ -1,4 +1,5 @@
-export function formatName(input: unknown): string {
+export function formatName(input: any): string {
+  console.log("Formatting name:", input);
   return String(input).trim();
 }
 

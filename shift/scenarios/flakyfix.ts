@@ -113,10 +113,9 @@ export async function fixFlaky(file: string, dryRun = true): Promise<void> {
       executable,
       [
         ...provider,
-        "--access",
-        "manual",
+        "--access", "workspace", "--allow-tool", "read_slice", "--allow-tool", "apply_patch",
         "--prompt-permission-mode",
-        "fail-on-ask",
+        "auto-approve-ask",
         "--no-subagents",
         "--no-memory-auto-save",
         "--max-model-requests",
