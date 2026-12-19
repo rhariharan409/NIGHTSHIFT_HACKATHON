@@ -4,6 +4,7 @@ import { parseTechDebtContent } from "./scenarios/techdebt.js";
 import { parseDepsOutputs } from "./scenarios/deps.js";
 import { parseTap, analyzeRuns } from "./scenarios/flaky.js";
 import { filterSafeUpdates } from "./scenarios/depfix.js";
+import { evaluateFixDecision } from "./scenarios/flakyfix.js";
 import type { Finding } from "./detect.js";
 
 test("parseTechDebtContent parses files correctly", () => {
@@ -73,4 +74,12 @@ test("filterSafeUpdates filters safe patch/minor updates and ignores major updat
   assert.equal(safe[0].latest, "2.8.1");
   assert.equal(safe[1].pkg, "express");
   assert.equal(safe[1].latest, "4.19.0");
+});
+
+test("evaluateFixDecision decides pass or fail correctly", () => {
+  const allPassing = Array(10).fill(true);
+  assert.equal(evaluateFixDecision(allPassing), true);
+
+  const someFailing = [true, true, false, true, true, true, true, true, true, true];
+  assert.equal(evaluateFixDecision(someFailing), false);
 });
