@@ -1,6 +1,6 @@
-export function formatName(input: any): string {
+export function formatName(input: string): string {
   console.log("Formatting name:", input);
-  return String(input).trim();
+  return input.trim();
 }
 
 export function addNumbers(a: number, b: number): number {
