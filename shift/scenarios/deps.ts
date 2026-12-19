@@ -20,38 +20,16 @@ function classifyUpdate(current: string, latest: string): "patch" | "minor" | "m
   return "none";
 }
 
-export async function deps(live: boolean): Promise<Finding[]> {
-  if (!live) {
-    return demo.deps;
-  }
-
+export function parseDepsOutputs(outdatedStdout: string, auditStdout: string): Finding[] {
   let outdatedJson: Record<string, any> = {};
   try {
-    const { stdout } = await exec("npm", ["outdated", "--json"], { windowsHide: true });
-    if (stdout.trim()) {
-      outdatedJson = JSON.parse(stdout);
-    }
-  } catch (err: any) {
-    if (err.stdout) {
-      try {
-        outdatedJson = JSON.parse(err.stdout);
-      } catch {}
-    }
-  }
+    if (outdatedStdout.trim()) outdatedJson = JSON.parse(outdatedStdout);
+  } catch {}
 
   let auditJson: any = {};
   try {
-    const { stdout } = await exec("npm", ["audit", "--json"], { windowsHide: true });
-    if (stdout.trim()) {
-      auditJson = JSON.parse(stdout);
-    }
-  } catch (err: any) {
-    if (err.stdout) {
-      try {
-        auditJson = JSON.parse(err.stdout);
-      } catch {}
-    }
-  }
+    if (auditStdout.trim()) auditJson = JSON.parse(auditStdout);
+  } catch {}
 
   const vulns = auditJson.vulnerabilities || {};
   const findings: Finding[] = [];
@@ -95,4 +73,28 @@ export async function deps(live: boolean): Promise<Finding[]> {
   }
 
   return findings;
+}
+
+export async function deps(live: boolean): Promise<Finding[]> {
+  if (!live) {
+    return demo.deps;
+  }
+
+  let outdatedStdout = "";
+  try {
+    const { stdout } = await exec("npm", ["outdated", "--json"], { windowsHide: true });
+    outdatedStdout = stdout;
+  } catch (err: any) {
+    if (err.stdout) outdatedStdout = err.stdout;
+  }
+
+  let auditStdout = "";
+  try {
+    const { stdout } = await exec("npm", ["audit", "--json"], { windowsHide: true });
+    auditStdout = stdout;
+  } catch (err: any) {
+    if (err.stdout) auditStdout = err.stdout;
+  }
+
+  return parseDepsOutputs(outdatedStdout, auditStdout);
 }

@@ -21,6 +21,26 @@ async function scanDir(dir: string): Promise<string[]> {
   return results;
 }
 
+export function parseTechDebtContent(content: string, relPath: string): Finding {
+  const lines = content.split(/\r?\n/).length;
+  const anyMatches = content.match(/:\s*any\b/g);
+  const anyCount = anyMatches ? anyMatches.length : 0;
+  const todoMatches = content.match(/\b(TODO|FIXME)\b/gi);
+  const todoCount = todoMatches ? todoMatches.length : 0;
+
+  const evidence = `${lines} lines, ${anyCount} ': any', ${todoCount} TODO/FIXME`;
+  const action = (anyCount > 0 || todoCount > 0 || lines > 300)
+    ? "Needs human review"
+    : "Safe to auto-fix";
+
+  return {
+    key: JSON.stringify([relPath, lines, anyCount, todoCount]),
+    title: "Tech debt: " + relPath,
+    evidence,
+    action,
+  };
+}
+
 export async function techDebt(live: boolean): Promise<Finding[]> {
   if (!live) {
     return demo.techdebt;
@@ -37,24 +57,8 @@ export async function techDebt(live: boolean): Promise<Finding[]> {
     } catch {
       continue;
     }
-    const lines = content.split(/\r?\n/).length;
-    const anyMatches = content.match(/:\s*any\b/g);
-    const anyCount = anyMatches ? anyMatches.length : 0;
-    const todoMatches = content.match(/\b(TODO|FIXME)\b/gi);
-    const todoCount = todoMatches ? todoMatches.length : 0;
-
     const relPath = relative(process.cwd(), file).replaceAll("\\", "/");
-    const evidence = `${lines} lines, ${anyCount} ': any', ${todoCount} TODO/FIXME`;
-    const action = (anyCount > 0 || todoCount > 0 || lines > 300)
-      ? "Needs human review"
-      : "Safe to auto-fix";
-
-    findings.push({
-      key: JSON.stringify([relPath, lines, anyCount, todoCount]),
-      title: "Tech debt: " + relPath,
-      evidence,
-      action,
-    });
+    findings.push(parseTechDebtContent(content, relPath));
   }
   return findings;
 }

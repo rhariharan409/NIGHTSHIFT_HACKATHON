@@ -127,7 +127,7 @@ test("a newer successful retry supersedes failure from the same app only", () =>
 });
 
 test("Omega receipts cover all detectors and their reviews", async () => {
-  for (const source of ["drift", "prs", "alerts", "techdebt", "deps"] as const) {
+  for (const source of ["drift", "prs", "alerts", "techdebt", "deps", "flaky"] as const) {
     const detected = await collect(source, false);
     assert.equal(detected.tool, "watch_" + source);
     assert.equal(detected.data.length, 1);

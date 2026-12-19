@@ -18,7 +18,7 @@ const { values } = parseArgs({
   },
 });
 const live = !!values.live;
-const sources: Source[] = ["alerts", "drift", "prs", "techdebt", "deps"];
+const sources: Source[] = ["alerts", "drift", "prs", "techdebt", "deps", "flaky"];
 const selected = sources.filter((s) => !values.source || s === values.source);
 const duration = Number(values.minutes ?? 0);
 const interval = Number(values.interval ?? 300);

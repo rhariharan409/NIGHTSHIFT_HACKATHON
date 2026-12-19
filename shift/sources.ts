@@ -6,9 +6,10 @@ import { readFile } from "node:fs/promises";
 import { babysit, drift, triage, type Pull, type Check } from "./detect.js";
 import { techDebt } from "./scenarios/techdebt.js";
 import { deps } from "./scenarios/deps.js";
+import { flaky } from "./scenarios/flaky.js";
 import demo from "./demo.json" with { type: "json" };
 
-export type Source = "alerts" | "drift" | "prs" | "techdebt" | "deps";
+export type Source = "alerts" | "drift" | "prs" | "techdebt" | "deps" | "flaky";
 const env = process.env;
 async function read(path?: string) {
   if (!path) throw Error("Missing snapshot path");
@@ -187,6 +188,8 @@ export async function detect(source: Source, live: boolean) {
       return techDebt(live);
     case "deps":
       return deps(live);
+    case "flaky":
+      return flaky(live);
   }
 }
 

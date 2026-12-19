@@ -55,6 +55,7 @@ async function draft(source: Source, finding: Finding) {
     prs: "Give a concise PR troubleshooting checklist. State what to inspect and how to verify a fix. Root cause and project toolchain are unknown. Omit commands, paths, guessed causes and example files.",
     techdebt: "Give a concise tech debt remediation summary. State what to inspect and how to verify improvements. Root cause and project toolchain are unknown. Omit commands, paths, guessed causes and example files.",
     deps: "Give a concise dependency update summary. State what to inspect and how to verify upgrades. Root cause and project toolchain are unknown. Omit commands, paths, guessed causes and example files.",
+    flaky: "Give a concise flaky and broken test remediation summary. State what to inspect and how to verify stability. Root cause and project toolchain are unknown. Omit commands, paths, guessed causes and example files.",
   }[source];
   const prompt =
     task +
