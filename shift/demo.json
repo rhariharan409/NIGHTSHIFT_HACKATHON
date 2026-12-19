@@ -96,5 +96,29 @@
         }
       ]
     }
+  ],
+  "techdebt": [
+    {
+      "key": "demo-techdebt-agents",
+      "title": "Tech debt: shift/agents.ts",
+      "evidence": "180 lines, 0 ': any', 0 TODO/FIXME",
+      "action": "Safe to auto-fix"
+    }
+  ],
+  "deps": [
+    {
+      "key": "demo-deps-yaml",
+      "title": "Dependency: yaml",
+      "evidence": "current: 2.8.0, latest: 2.8.1 (patch), vulnerability: none",
+      "action": "Safe: apply patch/minor update"
+    }
+  ],
+  "flaky": [
+    {
+      "key": "demo-flaky-test",
+      "title": "Flaky test: sample test",
+      "evidence": "failed 1 of 3 runs",
+      "action": "Investigate test stability and asynchronous timing."
+    }
   ]
 }
