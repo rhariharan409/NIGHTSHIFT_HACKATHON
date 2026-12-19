@@ -11,9 +11,11 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import crypto from "node:crypto";
 import base from "../omega.agent.json" with { type: "json" };
 import { detect, type Source } from "./sources.js";
 import type { Finding } from "./detect.js";
+import { emitAuditEvent } from "../src/audit/audit-logger.js";
 
 async function draft(source: Source, finding: Finding) {
   const executable =
@@ -65,41 +67,84 @@ async function draft(source: Source, finding: Finding) {
       evidence: source === "drift" ? undefined : finding.evidence,
       recommended: finding.action,
     }).slice(0, 6000);
-  const { stdout } = await promisify(execFile)(
-    executable,
-    [
-      ...provider,
-      "--access",
-      "manual",
-      "--prompt-permission-mode",
-      "fail-on-ask",
-      "--deny-tool",
-      "*",
-      "--no-subagents",
-      "--no-memory-auto-save",
-      "--max-model-requests",
-      "6",
-      "--prompt",
-      prompt,
-    ],
-    { env, timeout: 180000, windowsHide: true },
-  ).catch((error: NodeJS.ErrnoException) => {
+
+  const executionId = crypto.randomUUID();
+  try {
+    await emitAuditEvent({
+      executionId,
+      agentId: "tirion",
+      actionType: "delegation",
+      actionName: "tirion-draft",
+      status: "pending",
+      metadata: { source },
+    }).catch(() => {});
+  } catch {}
+
+  let exitCode = 0;
+  try {
+    const { stdout } = await promisify(execFile)(
+      executable,
+      [
+        ...provider,
+        "--access",
+        "manual",
+        "--prompt-permission-mode",
+        "fail-on-ask",
+        "--deny-tool",
+        "*",
+        "--no-subagents",
+        "--no-memory-auto-save",
+        "--max-model-requests",
+        "6",
+        "--prompt",
+        prompt,
+      ],
+      { env, timeout: 180000, windowsHide: true },
+    );
+    if (!stdout.trim()) throw Error("Empty draft");
+    if (source === "alerts" && /\b(restart|reboot|redeploy|rollback|delete|scale)\b/i.test(stdout))
+      throw Error("Alert draft exceeded diagnostic scope");
+    if (
+      source === "drift" &&
+      /\d|scale (up|down)|increase replicas|decrease replicas/i.test(
+        stdout.replace(/^\s*\d+[.)]\s+/gm, ""),
+      )
+    )
+      throw Error("Drift draft attempted to override observed facts");
+
+    try {
+      await emitAuditEvent({
+        executionId,
+        agentId: "tirion",
+        actionType: "delegation",
+        actionName: "tirion-draft",
+        status: "success",
+        exitCode: 0,
+        metadata: { source },
+      }).catch(() => {});
+    } catch {}
+
+    return stdout.trim();
+  } catch (error: any) {
+    exitCode = typeof error.code === "number" ? error.code : 1;
+    try {
+      await emitAuditEvent({
+        executionId,
+        agentId: "tirion",
+        actionType: "delegation",
+        actionName: "tirion-draft",
+        status: "failure",
+        exitCode,
+        error,
+        metadata: { source },
+      }).catch(() => {});
+    } catch {}
+
     console.error(
       "Tirion " + source + " failed (" + (error.code ?? "timeout") + ")",
     );
     throw Error("Tirion unavailable");
-  });
-  if (!stdout.trim()) throw Error("Empty draft");
-  if (source === "alerts" && /\b(restart|reboot|redeploy|rollback|delete|scale)\b/i.test(stdout))
-    throw Error("Alert draft exceeded diagnostic scope");
-  if (
-    source === "drift" &&
-    /\d|scale (up|down)|increase replicas|decrease replicas/i.test(
-      stdout.replace(/^\s*\d+[.)]\s+/gm, ""),
-    )
-  )
-    throw Error("Drift draft attempted to override observed facts");
-  return stdout.trim();
+  }
 }
 
 // A fixed routing policy gives each role one capability. Omega executes it and records its receipt.
@@ -108,6 +153,20 @@ async function agent<T extends JsonValue>(
   instructions: string,
   work: () => Promise<T>,
 ): Promise<{ data: T; runId: string; tool: string }> {
+  const executionId = crypto.randomUUID();
+  const startTime = Date.now();
+
+  try {
+    await emitAuditEvent({
+      executionId,
+      agentId: id,
+      actionType: "agent_start",
+      actionName: id,
+      status: "pending",
+      metadata: { instructions },
+    }).catch(() => {});
+  } catch {}
+
   const name = id.replaceAll("-", "_");
   const tools = new ToolRegistry();
   tools.register(
@@ -116,7 +175,46 @@ async function agent<T extends JsonValue>(
       description: instructions,
       inputSchema: jsonObjectSchema({}, { additionalProperties: false }),
       async execute() {
-        return work();
+        const toolStart = Date.now();
+        try {
+          await emitAuditEvent({
+            executionId,
+            agentId: id,
+            actionType: "tool_call",
+            actionName: name,
+            status: "pending",
+          }).catch(() => {});
+        } catch {}
+
+        try {
+          const res = await work();
+          const durationMs = Date.now() - toolStart;
+          try {
+            await emitAuditEvent({
+              executionId,
+              agentId: id,
+              actionType: "tool_call",
+              actionName: name,
+              status: "success",
+              durationMs,
+            }).catch(() => {});
+          } catch {}
+          return res;
+        } catch (err: any) {
+          const durationMs = Date.now() - toolStart;
+          try {
+            await emitAuditEvent({
+              executionId,
+              agentId: id,
+              actionType: "tool_call",
+              actionName: name,
+              status: "failure",
+              durationMs,
+              error: err,
+            }).catch(() => {});
+          } catch {}
+          throw err;
+        }
       },
     }),
   );
@@ -143,16 +241,59 @@ async function agent<T extends JsonValue>(
     sandbox: base.sandbox as AgentSpec["sandbox"],
   };
   const runtime = new OmegaRuntime({ providers, tools });
-  const output = await runtime.run(spec, {
-    input: instructions,
-    sessionId: crypto.randomUUID(),
-    userId: "operator",
-    workspaceId: base.id,
-  });
-  const [receipt] = output.toolResults;
-  if (output.toolResults.length !== 1 || !receipt?.ok || receipt.name !== name)
-    throw Error("Omega tool failed: " + name);
-  return { data: receipt.content as T, runId: output.id, tool: name };
+
+  try {
+    const output = await runtime.run(spec, {
+      input: instructions,
+      sessionId: crypto.randomUUID(),
+      userId: "operator",
+      workspaceId: base.id,
+    });
+    const durationMs = Date.now() - startTime;
+    const [receipt] = output.toolResults;
+    if (output.toolResults.length !== 1 || !receipt?.ok || receipt.name !== name) {
+      const err = Error("Omega tool failed: " + name);
+      try {
+        await emitAuditEvent({
+          executionId,
+          agentId: id,
+          actionType: "agent_end",
+          actionName: id,
+          status: "failure",
+          durationMs,
+          error: err,
+        }).catch(() => {});
+      } catch {}
+      throw err;
+    }
+
+    try {
+      await emitAuditEvent({
+        executionId,
+        agentId: id,
+          actionType: "agent_end",
+        actionName: id,
+        status: "success",
+        durationMs,
+      }).catch(() => {});
+    } catch {}
+
+    return { data: receipt.content as T, runId: output.id, tool: name };
+  } catch (err: any) {
+    const durationMs = Date.now() - startTime;
+    try {
+      await emitAuditEvent({
+        executionId,
+        agentId: id,
+        actionType: "agent_end",
+        actionName: id,
+        status: "failure",
+        durationMs,
+        error: err,
+      }).catch(() => {});
+    } catch {}
+    throw err;
+  }
 }
 
 export function collect(source: Source, live: boolean) {

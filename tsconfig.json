@@ -12,6 +12,7 @@
     ]
   },
   "include": [
+    "src/**/*.ts",
     "shift/**/*.ts",
     "quickstart.ts",
     "tools.ts",

@@ -2,6 +2,7 @@
 !.omega/first-run.json
 !.omega/first-run-evidence.json
 !.omega/framework/
+.omega/audit/
 node_modules/
 dist/
 .env
