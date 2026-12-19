@@ -4,9 +4,11 @@ import { promisify } from "node:util";
 import type { Deployment } from "./detect.js";
 import { readFile } from "node:fs/promises";
 import { babysit, drift, triage, type Pull, type Check } from "./detect.js";
+import { techDebt } from "./scenarios/techdebt.js";
+import { deps } from "./scenarios/deps.js";
 import demo from "./demo.json" with { type: "json" };
 
-export type Source = "alerts" | "drift" | "prs";
+export type Source = "alerts" | "drift" | "prs" | "techdebt" | "deps";
 const env = process.env;
 async function read(path?: string) {
   if (!path) throw Error("Missing snapshot path");
@@ -181,6 +183,10 @@ export async function detect(source: Source, live: boolean) {
       return live
         ? pullRequests()
         : demo.prs.flatMap(({ pr, checks }) => babysit(pr, checks));
+    case "techdebt":
+      return techDebt(live);
+    case "deps":
+      return deps(live);
   }
 }
 

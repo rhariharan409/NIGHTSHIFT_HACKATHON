@@ -53,6 +53,8 @@ async function draft(source: Source, finding: Finding) {
     drift:
       "Write the verification and rollback section of a reconciliation PR. The app renders all observed and desired values. Do not give numbers, a direction of scaling or any edits. Explain how to verify ownership and reconcile toward Git safely.",
     prs: "Give a concise PR troubleshooting checklist. State what to inspect and how to verify a fix. Root cause and project toolchain are unknown. Omit commands, paths, guessed causes and example files.",
+    techdebt: "Give a concise tech debt remediation summary. State what to inspect and how to verify improvements. Root cause and project toolchain are unknown. Omit commands, paths, guessed causes and example files.",
+    deps: "Give a concise dependency update summary. State what to inspect and how to verify upgrades. Root cause and project toolchain are unknown. Omit commands, paths, guessed causes and example files.",
   }[source];
   const prompt =
     task +

@@ -1,0 +1,60 @@
+import { readFile, readdir } from "node:fs/promises";
+import { join, relative } from "node:path";
+import type { Finding } from "../detect.js";
+import demo from "../demo.json" with { type: "json" };
+
+async function scanDir(dir: string): Promise<string[]> {
+  const results: string[] = [];
+  try {
+    const entries = await readdir(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      const fullPath = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        results.push(...(await scanDir(fullPath)));
+      } else if (entry.isFile() && entry.name.endsWith(".ts")) {
+        results.push(fullPath);
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return results;
+}
+
+export async function techDebt(live: boolean): Promise<Finding[]> {
+  if (!live) {
+    return demo.techdebt;
+  }
+  const shiftFiles = await scanDir("shift");
+  const scriptFiles = await scanDir("scripts");
+  const files = [...shiftFiles, ...scriptFiles].sort();
+
+  const findings: Finding[] = [];
+  for (const file of files) {
+    let content = "";
+    try {
+      content = await readFile(file, "utf8");
+    } catch {
+      continue;
+    }
+    const lines = content.split(/\r?\n/).length;
+    const anyMatches = content.match(/:\s*any\b/g);
+    const anyCount = anyMatches ? anyMatches.length : 0;
+    const todoMatches = content.match(/\b(TODO|FIXME)\b/gi);
+    const todoCount = todoMatches ? todoMatches.length : 0;
+
+    const relPath = relative(process.cwd(), file).replaceAll("\\", "/");
+    const evidence = `${lines} lines, ${anyCount} ': any', ${todoCount} TODO/FIXME`;
+    const action = (anyCount > 0 || todoCount > 0 || lines > 300)
+      ? "Needs human review"
+      : "Safe to auto-fix";
+
+    findings.push({
+      key: JSON.stringify([relPath, lines, anyCount, todoCount]),
+      title: "Tech debt: " + relPath,
+      evidence,
+      action,
+    });
+  }
+  return findings;
+}
