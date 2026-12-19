@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { parseTechDebtContent } from "./scenarios/techdebt.js";
 import { parseDepsOutputs } from "./scenarios/deps.js";
 import { parseTap, analyzeRuns } from "./scenarios/flaky.js";
+import { filterSafeUpdates } from "./scenarios/depfix.js";
+import type { Finding } from "./detect.js";
 
 test("parseTechDebtContent parses files correctly", () => {
   const finding = parseTechDebtContent("const x: any = 1;\n// TODO: fix", "test.ts");
@@ -42,4 +44,33 @@ test("parseTap and analyzeRuns handle TAP output and test stability", () => {
   assert.equal(findings.length, 1);
   assert.match(findings[0].title, /Flaky test: test b/);
   assert.match(findings[0].evidence, /failed 1 of 3 runs/);
+});
+
+test("filterSafeUpdates filters safe patch/minor updates and ignores major updates", () => {
+  const findings: Finding[] = [
+    {
+      key: "1",
+      title: "Dependency: yaml",
+      evidence: "current: 2.8.0, latest: 2.8.1 (patch), vulnerability: none",
+      action: "Safe: apply patch/minor update"
+    },
+    {
+      key: "2",
+      title: "Dependency: lodash",
+      evidence: "current: 4.17.21, latest: 5.0.0 (major), vulnerability: none",
+      action: "Risky: major update, review changelog"
+    },
+    {
+      key: "3",
+      title: "Dependency: express",
+      evidence: "current: 4.18.1, latest: 4.19.0 (minor), vulnerability: none",
+      action: "Safe: apply patch/minor update"
+    }
+  ];
+  const safe = filterSafeUpdates(findings);
+  assert.equal(safe.length, 2);
+  assert.equal(safe[0].pkg, "yaml");
+  assert.equal(safe[0].latest, "2.8.1");
+  assert.equal(safe[1].pkg, "express");
+  assert.equal(safe[1].latest, "4.19.0");
 });
