@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, readFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import crypto from "node:crypto";
 import { parseTap, analyzeRuns } from "./flaky.js";
@@ -69,8 +69,10 @@ export async function fixFlaky(file: string, dryRun = true): Promise<void> {
   }
 
   console.log(`Calling Tirion to fix flakiness in ${file}...`);
-  const settingsContent = `[permissions]\nallow = [\n  "Edit(${file})",\n  "Read(*)",\n  "Search(*)"\n]\ndeny = [\n  "Edit(*)"\n]\n`;
+  const settingsContent = `[permissions]\nallow = [\n  "Edit(${file})",\n  "Read(*)",\n  "Search(*)"\n]\n`;
   writeFileSync("tirion-settings.toml", settingsContent, "utf8");
+
+  const fileContentOriginal = readFileSync(file, "utf8");
 
   const executable =
     process.env.TIRION_BIN ||
@@ -104,7 +106,7 @@ export async function fixFlaky(file: string, dryRun = true): Promise<void> {
     );
   }
 
-  const prompt = `Find the root cause of the randomness in test file ${file} and fix it with a deterministic test. Modify only file ${file}.`;
+  const prompt = `Find the root cause of the randomness in test file ${file} and fix it with a deterministic test. Do not read any other file; edit only ${file} with one edit.\n\nFile content:\n\`\`\`ts\n${fileContentOriginal}\n\`\`\``;
 
   try {
     await exec(
@@ -118,7 +120,7 @@ export async function fixFlaky(file: string, dryRun = true): Promise<void> {
         "--no-subagents",
         "--no-memory-auto-save",
         "--max-model-requests",
-        "6",
+        "20",
         "--timeout",
         "180",
         "--prompt",
@@ -128,6 +130,10 @@ export async function fixFlaky(file: string, dryRun = true): Promise<void> {
     );
   } catch (err: any) {
     console.error("Tirion run failed or timed out:", err);
+  } finally {
+    try {
+      unlinkSync("tirion-settings.toml");
+    } catch {}
   }
 
   console.log(`Re-running ${file} 10 times to verify fix...`);
@@ -166,9 +172,23 @@ export async function fixFlaky(file: string, dryRun = true): Promise<void> {
     console.log("Flakiness fix committed successfully.");
   } else {
     console.log("Fix rejected (some verification runs failed). Restoring file...");
-    const gitCmd = process.platform === "win32" ? "cmd" : "git";
-    const checkoutArgs = process.platform === "win32" ? ["/c", "git", "checkout", "--", file] : ["checkout", "--", file];
-    await exec(gitCmd, checkoutArgs, { windowsHide: true });
+    let isTracked = false;
+    try {
+      const gitCmd = process.platform === "win32" ? "cmd" : "git";
+      const lsArgs = process.platform === "win32" ? ["/c", "git", "ls-files", "--error-match", file] : ["ls-files", "--error-match", file];
+      await exec(gitCmd, lsArgs, { windowsHide: true });
+      isTracked = true;
+    } catch {
+      isTracked = false;
+    }
+
+    if (isTracked) {
+      const gitCmd = process.platform === "win32" ? "cmd" : "git";
+      const checkoutArgs = process.platform === "win32" ? ["/c", "git", "checkout", "--", file] : ["checkout", "--", file];
+      await exec(gitCmd, checkoutArgs, { windowsHide: true });
+    } else {
+      writeFileSync(file, fileContentOriginal, "utf8");
+    }
 
     try {
       await emitAuditEvent({
