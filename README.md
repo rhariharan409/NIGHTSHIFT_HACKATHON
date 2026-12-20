@@ -145,3 +145,40 @@ Sandbox: local, network none cannot be enforced on this host (no network confine
 - Operate: ready. Workflow/run trace receipt exists
 - Learn: ready. Learning signals remain supervised or explicitly disabled
 - Ship: needs_review. Development release record exists and production promotion remains gated
+
+## The 3 Night Shift scenarios
+
+Night Shift runs while the team sleeps. Omega agents find problems, Tirion drafts or applies the fix, and a human reviews everything in the morning. Every change is verified before it is kept.
+
+| Scenario | Omega finds | Tirion does | Safety gate |
+|---|---|---|---|
+| Tech Debt Night Crew | Files with `any` types, leftover `console.log`, TODO/FIXME, oversized files | Fixes the safe issues in one file | Typecheck and tests must pass, otherwise the file is restored |
+| Dependency Night Watch | Outdated and vulnerable packages, classified patch, minor or major | Safe patch and minor updates are applied | Typecheck and tests must pass, otherwise package files are rolled back. Major updates are never touched |
+| Flaky Test Hunter | Tests that pass and fail across repeated runs | Fixes the root cause in the test file | The test must pass 10 runs in a row, otherwise the file is restored |
+
+## How to run
+
+All fix commands are a dry run by default. Add `--apply` to change files.
+
+- `npm start` builds a combined morning report for all sources (demo data)
+- `npm start -- --live --source deps` runs a source against the real repo
+- `npm start -- --source techdebt --tirion` adds a Tirion review to the report
+- `npm run deps:fix` / `npm run deps:fix -- --apply`
+- `npm run techdebt:fix -- shift/fixtures/techdebt-demo.ts --apply`
+- `npm run flaky:fix -- shift/fixtures/flaky-demo.test.ts --apply`
+
+## Audit trail
+
+Agent runs and Tirion delegations are logged as JSON lines to `.omega/audit/audit-events.jsonl`. Each event records the agent, the step (start, tool call, delegation, end), a timestamp, the duration, the status and any error. Logging can never break a run.
+
+## Safety design
+
+- Every fix is verified before it is committed and rolled back if verification fails
+- Nothing is pushed automatically. A human reviews and opens the pull request
+- Tirion runs with `--access workspace`, limited to the read and edit tools, on one file at a time
+
+## Setup
+
+- Install packages: `npm install` (Node 22 or newer)
+- Set `GEMINI_API_KEY` in your terminal. Never commit it
+- Set `TIRION_TRUST_WORKSPACE_PERMISSIONS=1` when running the fix commands
