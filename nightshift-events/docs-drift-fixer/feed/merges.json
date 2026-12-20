@@ -1,0 +1,7 @@
+[
+  { "id": "PR-11", "releaseAtMinute": 0,   "title": "Rename slugify to toSlug", "author": "sim-dev-asha", "dir": "PR-11" },
+  { "id": "PR-12", "releaseAtMinute": 60,  "title": "round() now defaults to whole numbers", "author": "sim-dev-bala", "dir": "PR-12" },
+  { "id": "PR-13", "releaseAtMinute": 120, "title": "Refactor mean() internals (no API change)", "author": "sim-dev-chitra", "dir": "PR-13" },
+  { "id": "PR-14", "releaseAtMinute": 180, "title": "Add clamp(value, min, max)", "author": "sim-dev-dinesh", "dir": "PR-14" },
+  { "id": "PR-15", "releaseAtMinute": 240, "title": "Replace sum() with total()", "author": "sim-dev-esha", "dir": "PR-15" }
+]

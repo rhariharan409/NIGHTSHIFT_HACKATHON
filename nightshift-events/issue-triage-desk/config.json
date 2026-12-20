@@ -1,0 +1,29 @@
+{
+  "durationMinutes": 360,
+  "pollSeconds": 60,
+  "heartbeatMinutes": 10,
+  "feedClockScale": 1,
+  "omega": {
+    "launcher": "C:\\Users\\HP\\AppData\\Roaming\\npm\\node_modules\\@future-agi\\omega\\omega-launch.cjs",
+    "backend": "google",
+    "models": ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it", "gemini-3.6-flash"],
+    "timeoutSeconds": 180,
+    "duplicateConfidence": 0.75
+  },
+  "repro": {
+    "timeoutSeconds": 20
+  },
+  "tirion": {
+    "exe": "E:\\Tools\\Tirion\\tirion.exe",
+    "provider": "google",
+    "models": ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"],
+    "timeoutSeconds": 900,
+    "maxFixesPerRun": 10
+  },
+  "sonar": {
+    "hostUrl": "https://sonarcloud.io",
+    "organization": "",
+    "projectKey": "",
+    "timeoutSeconds": 600
+  }
+}

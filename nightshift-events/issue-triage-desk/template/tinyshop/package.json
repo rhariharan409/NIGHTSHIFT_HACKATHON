@@ -1,0 +1,10 @@
+{
+  "name": "tinyshop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sample shop library used as the triage desk's target repository.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

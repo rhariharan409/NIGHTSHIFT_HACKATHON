@@ -1,0 +1,64 @@
+{
+  "desk": "docs-drift-fixer",
+  "runId": "20261220-153048-s20261220210048",
+  "startedAt": "2026-12-20T15:30:48.901Z",
+  "merges": {
+    "PR-11": {
+      "id": "PR-11",
+      "title": "Rename slugify to toSlug",
+      "status": "docs_fixed",
+      "mergeCommit": "dbaee7712812b6a160ecab5fa5b2c8a228459536",
+      "findings": [
+        {
+          "file": "README.md",
+          "section": "Example code block",
+          "problem": "References removed function 'slugify'.",
+          "fix": "Replace 'slugify' with 'toSlug' in import and example call."
+        },
+        {
+          "file": "docs/API.md",
+          "section": "API reference",
+          "problem": "Documentation lists removed function 'slugify' and misses new function 'toSlug'.",
+          "fix": "Rename the 'slugify' header and description to 'toSlug'."
+        },
+        {
+          "file": "docs/API.md",
+          "section": "Example code block",
+          "problem": "References removed function 'slugify'.",
+          "fix": "Update import and function call to use 'toSlug'."
+        }
+      ],
+      "summary": "The function 'slugify' was renamed to 'toSlug'. Documentation in README.md and docs/API.md still references the old name, causing broken imports and example errors.",
+      "cost_usd": 0.013542,
+      "tirion_session": "sess_68bd3837652f727d",
+      "commit": "f49f3ab76349df13a7d18895ef2dca68d8856bf9",
+      "branch": "docs/after-PR-11",
+      "finishedAt": "2026-12-20T15:32:16.406Z"
+    },
+    "PR-12": {
+      "id": "PR-12",
+      "title": "round() now defaults to whole numbers",
+      "status": "fix_failed",
+      "mergeCommit": "edeb471b7bc6a6b366df69f3120cc7e0fe778fe9",
+      "findings": [
+        {
+          "file": "README.md",
+          "section": "Example",
+          "problem": "The round() example expects 0.3, but with the default of 0 digits, round(0.3) now returns 0.",
+          "fix": "Update the example result to round(sum([0.1, 0.2])) // => 0"
+        },
+        {
+          "file": "docs/API.md",
+          "section": "round",
+          "problem": "Prose and example incorrectly state default is 2 and show it returning 3.14.",
+          "fix": "Change 'default 2' to 'default 0'. Update example to round(3.14159) // => 3"
+        }
+      ],
+      "summary": "Documentation for the round() function was not updated after changing the default decimal precision from 2 to 0, resulting in incorrect code examples and prose in README.md and docs/API.md.",
+      "branch": null,
+      "finishedAt": "2026-12-20T15:35:50.070Z"
+    }
+  },
+  "fixesUsed": 2,
+  "costUsdMicros": 13542
+}

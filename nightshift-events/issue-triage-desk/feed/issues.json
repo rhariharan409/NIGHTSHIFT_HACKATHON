@@ -1,0 +1,100 @@
+[
+  {
+    "number": 101,
+    "releaseAtMinute": 0,
+    "author": "sim-user-ana",
+    "title": "Prices like $19.90 show as $19.9",
+    "body": "formatPrice(1990) returns \"$19.9\" instead of \"$19.90\". Any price ending in a zero cent digit loses it. Also formatPrice(500) gives \"$5\" instead of \"$5.00\"."
+  },
+  {
+    "number": 102,
+    "releaseAtMinute": 2,
+    "author": "sim-user-ben",
+    "title": "Removing an item from the cart removes the wrong item",
+    "body": "Cart with items a, b, c. Calling removeItem('a') leaves a and c in the cart; b disappears instead. Looks like it removes the item after the one I asked for."
+  },
+  {
+    "number": 103,
+    "releaseAtMinute": 20,
+    "author": "sim-user-cho",
+    "title": "Feature: support coupon codes",
+    "body": "It would be great to apply a coupon code string like SAVE10 to a cart and have the discount applied automatically. Could we add a coupons module?"
+  },
+  {
+    "number": 104,
+    "releaseAtMinute": 40,
+    "author": "sim-user-dev",
+    "title": "Cart total ignores quantity",
+    "body": "addItem('pen', 250, 4) then total() returns 250. It should be 1000 since I added 4 pens."
+  },
+  {
+    "number": 105,
+    "releaseAtMinute": 65,
+    "author": "sim-user-eli",
+    "title": "Price formatting drops trailing zero",
+    "body": "When an amount is a round number of dimes the formatted string is missing the last digit, e.g. 1250 cents shows as $12.5. Expected two decimals always."
+  },
+  {
+    "number": 106,
+    "releaseAtMinute": 90,
+    "author": "sim-user-fay",
+    "title": "How do I run the tests?",
+    "body": "New contributor here. What command runs the test suite? Do I need to install anything first?"
+  },
+  {
+    "number": 107,
+    "releaseAtMinute": 115,
+    "author": "sim-user-gus",
+    "title": "Discount over 100% makes the total negative",
+    "body": "applyPercent(1000, 150) returns -500. A discount should never push the total below zero; anything above 100 should be treated as 100."
+  },
+  {
+    "number": 108,
+    "releaseAtMinute": 140,
+    "author": "sim-user-hal",
+    "title": "applyFixed returns negative totals",
+    "body": "I think applyFixed(500, 800) goes negative. It should stop at zero."
+  },
+  {
+    "number": 109,
+    "releaseAtMinute": 165,
+    "author": "sim-user-ivy",
+    "title": "Inventory lets me reserve more than in stock when qty comes from a form",
+    "body": "With stock {x: 5}, reserve('x', '10') returns true and stock becomes -5. The quantity comes from an HTML input so it is a string. Numeric 10 is correctly refused."
+  },
+  {
+    "number": 110,
+    "releaseAtMinute": 190,
+    "author": "sim-user-jon",
+    "title": "Wrong product deleted when I remove from cart",
+    "body": "Steps: add three products, remove the first one. The second product is gone and the first is still there."
+  },
+  {
+    "number": 111,
+    "releaseAtMinute": 215,
+    "author": "sim-user-kim",
+    "title": "Typo in README: 'dependancies'",
+    "body": "Small thing, the README should say there are no dependencies. Please double check the spelling across docs."
+  },
+  {
+    "number": 112,
+    "releaseAtMinute": 240,
+    "author": "sim-user-lou",
+    "title": "Support multiple currencies with locale-aware rounding",
+    "body": "We sell in JPY (no minor unit), BHD (three decimals) and EUR. Prices, discounts and totals need locale-aware formatting and rounding rules per currency, including banker's rounding for some markets. This touches format, discount and cart."
+  },
+  {
+    "number": 113,
+    "releaseAtMinute": 265,
+    "author": "sim-user-max",
+    "title": "Removing a missing item crashes",
+    "body": "Calling removeItem('nope') on a cart that does not contain it should do nothing. Please confirm it is safe."
+  },
+  {
+    "number": 114,
+    "releaseAtMinute": 290,
+    "author": "sim-user-nia",
+    "title": "Total is wrong for multiple units",
+    "body": "If I add the same product with qty 3 the cart total only counts one unit. Example: addItem('mug', 800, 3) gives total 800, expected 2400."
+  }
+]

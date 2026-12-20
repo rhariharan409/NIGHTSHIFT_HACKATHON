@@ -1,0 +1,10 @@
+[
+  { "id": "b01", "releaseAtMinute": 0,   "label": "quiet evening traffic", "normal": 30 },
+  { "id": "b02", "releaseAtMinute": 25,  "label": "mobile app orders without addresses", "normal": 25, "faults": [{ "kind": "no_address", "count": 4 }] },
+  { "id": "b03", "releaseAtMinute": 70,  "label": "payment gateway outage", "normal": 20, "faults": [{ "kind": "gateway_down", "count": 6 }] },
+  { "id": "b04", "releaseAtMinute": 115, "label": "normal traffic", "normal": 30 },
+  { "id": "b05", "releaseAtMinute": 150, "label": "empty carts hit the price check", "normal": 20, "faults": [{ "kind": "empty_cart", "count": 3 }] },
+  { "id": "b06", "releaseAtMinute": 200, "label": "addressless orders again", "normal": 25, "faults": [{ "kind": "no_address", "count": 2 }] },
+  { "id": "b07", "releaseAtMinute": 250, "label": "gateway flaps", "normal": 20, "faults": [{ "kind": "gateway_down", "count": 2 }] },
+  { "id": "b08", "releaseAtMinute": 300, "label": "early morning traffic", "normal": 30 }
+]

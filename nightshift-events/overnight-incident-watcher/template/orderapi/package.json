@@ -1,0 +1,8 @@
+{
+  "name": "orderapi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sample order service the incident watcher looks after.",
+  "scripts": { "test": "node --test" }
+}

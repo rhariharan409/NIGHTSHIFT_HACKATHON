@@ -1,0 +1,8 @@
+{
+  "name": "mathkit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sample library whose docs the drift fixer keeps in step with the code.",
+  "scripts": { "test": "node --test" }
+}

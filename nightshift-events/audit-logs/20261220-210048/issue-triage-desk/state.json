@@ -1,0 +1,217 @@
+{
+  "desk": "issue-triage-desk",
+  "runId": "20261220-153048-s20261220210048",
+  "startedAt": "2026-12-20T15:30:48.889Z",
+  "issues": {
+    "101": {
+      "number": 101,
+      "title": "Prices like $19.90 show as $19.9",
+      "body": "formatPrice(1990) returns \"$19.9\" instead of \"$19.90\". Any price ending in a zero cent digit loses it. Also formatPrice(500) gives \"$5\" instead of \"$5.00\".",
+      "receivedAt": "2026-12-20T15:30:50.457Z",
+      "labels": [
+        "bug",
+        "area:format",
+        "good-first-issue",
+        "reproduced",
+        "fix-drafted"
+      ],
+      "status": "fix_verified",
+      "type": "bug",
+      "area": "format",
+      "severity": "low",
+      "simple": true,
+      "repro": "reproduced",
+      "fix": {
+        "branch": "fix/issue-101",
+        "status": "verified",
+        "tirion_session": "sess_4a4965af3946ba88",
+        "model": "gemini-3.5-flash-lite",
+        "cost_usd": 0.015026,
+        "summary": "I updated `formatPrice` in `src/format.js` to use `.toFixed(2)` instead of `.toString()`, ensuring that prices ending in zero cents (such as $19.90 and $5.00) always retain two decimal places. I also added a regression test file under `test/format-price.test.js` and verified that both the test suite and reproduction script pass successfully.",
+        "verified": true,
+        "commit": "d46d4438972e43102c97a914a87e26de734f05be",
+        "sonar": {
+          "status": "skipped"
+        }
+      },
+      "finishedAt": "2026-12-20T15:31:46.311Z"
+    },
+    "102": {
+      "number": 102,
+      "title": "Removing an item from the cart removes the wrong item",
+      "body": "Cart with items a, b, c. Calling removeItem('a') leaves a and c in the cart; b disappears instead. Looks like it removes the item after the one I asked for.",
+      "receivedAt": "2026-12-20T15:31:56.323Z",
+      "labels": [
+        "bug",
+        "area:cart",
+        "good-first-issue",
+        "reproduced",
+        "fix-drafted"
+      ],
+      "status": "fix_verified",
+      "type": "bug",
+      "area": "cart",
+      "severity": "medium",
+      "simple": true,
+      "repro": "reproduced",
+      "fix": {
+        "branch": "fix/issue-102",
+        "status": "verified",
+        "tirion_session": "sess_c80645817739ea40",
+        "model": "gemini-3.5-flash-lite",
+        "cost_usd": 0.011632,
+        "summary": "I changed `removeItem` in `src/cart.js` to splice at the found index instead of `index + 1`, ensuring the requested item is removed rather than the one following it. I also added a regression test confirming the correct items remain in the cart.",
+        "verified": true,
+        "commit": "0bb50385119c9aade5fe45eafe669a540560f521",
+        "sonar": {
+          "status": "skipped"
+        }
+      },
+      "finishedAt": "2026-12-20T15:33:26.452Z"
+    },
+    "103": {
+      "number": 103,
+      "title": "Feature: support coupon codes",
+      "body": "It would be great to apply a coupon code string like SAVE10 to a cart and have the discount applied automatically. Could we add a coupons module?",
+      "receivedAt": "2026-12-20T15:33:26.497Z",
+      "labels": [
+        "enhancement",
+        "area:discount",
+        "area:cart",
+        "complex"
+      ],
+      "status": "labeled",
+      "type": "feature",
+      "area": "discount",
+      "severity": "medium",
+      "simple": false,
+      "finishedAt": "2026-12-20T15:33:32.321Z"
+    },
+    "104": {
+      "number": 104,
+      "title": "Cart total ignores quantity",
+      "body": "addItem('pen', 250, 4) then total() returns 250. It should be 1000 since I added 4 pens.",
+      "receivedAt": "2026-12-20T15:33:32.323Z",
+      "labels": [
+        "bug",
+        "area:cart",
+        "good-first-issue",
+        "reproduced",
+        "fix-drafted"
+      ],
+      "status": "fix_verified",
+      "type": "bug",
+      "area": "cart",
+      "severity": "medium",
+      "simple": true,
+      "repro": "reproduced",
+      "fix": {
+        "branch": "fix/issue-104",
+        "status": "verified",
+        "tirion_session": "sess_808f6bfcd86d539f",
+        "model": "gemini-3.5-flash-lite",
+        "cost_usd": 0.012214,
+        "summary": "I updated `Cart.total()` in `src/cart.js` to multiply each item's price by its quantity (`i.price * i.qty`) instead of adding just the price. Added a regression test in `test/issue-104.test.js` covering this behavior, confirming that both the test suite and reproduction script pass successfully.",
+        "verified": true,
+        "commit": "d5c0c17ae665e1bfb6f7609ad8ce750efaf8ddbd",
+        "sonar": {
+          "status": "skipped"
+        }
+      },
+      "finishedAt": "2026-12-20T15:35:01.647Z"
+    },
+    "105": {
+      "number": 105,
+      "title": "Price formatting drops trailing zero",
+      "body": "When an amount is a round number of dimes the formatted string is missing the last digit, e.g. 1250 cents shows as $12.5. Expected two decimals always.",
+      "receivedAt": "2026-12-20T15:35:01.651Z",
+      "labels": [
+        "bug",
+        "area:format",
+        "good-first-issue",
+        "duplicate"
+      ],
+      "status": "duplicate",
+      "type": "bug",
+      "area": "format",
+      "severity": "low",
+      "simple": true,
+      "duplicate_of": 101,
+      "finishedAt": "2026-12-20T15:35:11.751Z"
+    },
+    "106": {
+      "number": 106,
+      "title": "How do I run the tests?",
+      "body": "New contributor here. What command runs the test suite? Do I need to install anything first?",
+      "receivedAt": "2026-12-20T15:35:11.753Z",
+      "labels": [
+        "question",
+        "documentation"
+      ],
+      "status": "labeled",
+      "type": "question",
+      "area": "docs",
+      "severity": "low",
+      "simple": false,
+      "finishedAt": "2026-12-20T15:35:19.962Z"
+    },
+    "107": {
+      "number": 107,
+      "title": "Discount over 100% makes the total negative",
+      "body": "applyPercent(1000, 150) returns -500. A discount should never push the total below zero; anything above 100 should be treated as 100.",
+      "receivedAt": "2026-12-20T15:35:29.967Z",
+      "labels": [
+        "bug",
+        "area:discount",
+        "reproduced"
+      ],
+      "status": "reproduced",
+      "type": "bug",
+      "area": "discount",
+      "severity": "medium",
+      "simple": true,
+      "repro": "reproduced",
+      "finishedAt": "2026-12-20T15:35:40.049Z"
+    },
+    "108": {
+      "number": 108,
+      "title": "applyFixed returns negative totals",
+      "body": "I think applyFixed(500, 800) goes negative. It should stop at zero.",
+      "receivedAt": "2026-12-20T15:35:40.051Z",
+      "labels": [
+        "bug",
+        "area:discount",
+        "good-first-issue",
+        "duplicate"
+      ],
+      "status": "duplicate",
+      "type": "bug",
+      "area": "discount",
+      "severity": "low",
+      "simple": true,
+      "duplicate_of": 107,
+      "finishedAt": "2026-12-20T15:35:46.524Z"
+    },
+    "109": {
+      "number": 109,
+      "title": "Inventory lets me reserve more than in stock when qty comes from a form",
+      "body": "With stock {x: 5}, reserve('x', '10') returns true and stock becomes -5. The quantity comes from an HTML input so it is a string. Numeric 10 is correctly refused.",
+      "receivedAt": "2026-12-20T15:35:46.525Z",
+      "labels": [
+        "bug",
+        "area:inventory",
+        "good-first-issue",
+        "cannot-reproduce"
+      ],
+      "status": "not_reproduced",
+      "type": "bug",
+      "area": "inventory",
+      "severity": "medium",
+      "simple": true,
+      "repro": "not_reproduced",
+      "finishedAt": "2026-12-20T15:35:57.529Z"
+    }
+  },
+  "fixesUsed": 3,
+  "costUsdMicros": 38872
+}
