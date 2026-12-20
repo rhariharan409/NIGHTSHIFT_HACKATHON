@@ -1,0 +1,26 @@
+[
+  {
+    "incident": "INC-001",
+    "title": "Uncaught TypeError in shippingLabel",
+    "branch": "incident/INC-001",
+    "commit": "70ed6fd7914ec463cb11955fec3fd965a55ba0d7",
+    "verified": true,
+    "sonar": "skipped",
+    "note": "E:\\Nightshift_hackathon\\overnight-incident-watcher\\runs\\20261220-153048-s20261220210048\\notes\\INC-001.md",
+    "patch": "E:\\Nightshift_hackathon\\overnight-incident-watcher\\runs\\20261220-153048-s20261220210048\\artifacts\\INC-001\\fix.patch",
+    "summary": "I have investigated and resolved production incident INC-001. The `shippingLabel` function in `src/shipping.js` now correctly checks for the presence of `order.customer.address` and returns `null` when it is missing, preventing the unhandled `TypeError`. Both the provided reproduction script and the new test suite pass successfully.",
+    "status": "pending"
+  },
+  {
+    "incident": "INC-003",
+    "title": "Empty item list causes average unit price NaN error on /price route",
+    "branch": "incident/INC-003",
+    "commit": "d3d4ed16d6566b769f5042655072f566ba270395",
+    "verified": true,
+    "sonar": "skipped",
+    "note": "E:\\Nightshift_hackathon\\overnight-incident-watcher\\runs\\20261220-153048-s20261220210048\\notes\\INC-003.md",
+    "patch": "E:\\Nightshift_hackathon\\overnight-incident-watcher\\runs\\20261220-153048-s20261220210048\\artifacts\\INC-003\\fix.patch",
+    "summary": "Fixed INC-003 by updating `averageUnitPrice` in `src/pricing.js` to return `0` when total units is zero, matching the source documentation (\"An empty item list has an average of 0\"). Both the reproduction script and all test suites pass successfully.",
+    "status": "pending"
+  }
+]

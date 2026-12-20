@@ -1,0 +1,22 @@
+// mathkit: small number and text helpers.
+
+/** Turn text into a URL slug: lower case, words joined by single hyphens. */
+export function slugify(text) {
+  return text.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/** Round to a number of decimal digits (default 2). */
+export function round(value, digits = 2) {
+  const f = 10 ** digits;
+  return Math.round(value * f) / f;
+}
+
+/** Add up a list of numbers. An empty list sums to 0. */
+export function sum(list) {
+  return list.reduce((a, b) => a + b, 0);
+}
+
+/** Arithmetic mean of a list. An empty list has a mean of 0. */
+export function mean(list) {
+  return list.length ? sum(list) / list.length : 0;
+}
