@@ -5,7 +5,7 @@
   "scripts": {
     "start": "tsx shift/run.ts",
     "smoke": "tsx quickstart.ts",
-    "test": "tsx --test shift/detect.test.ts shift/scenarios.test.ts",
+    "test": "tsx --test shift/detect.test.ts shift/scenarios.test.ts src/audit/audit-logger.test.ts nightshift-events/docs-drift-fixer/doccheck.test.mjs",
     "publish:reviewed": "tsx shift/publish.ts",
     "typecheck": "tsc --noEmit",
     "validate": "omega validate --spec omega.agent.json --json",

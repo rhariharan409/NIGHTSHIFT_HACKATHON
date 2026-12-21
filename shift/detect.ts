@@ -31,7 +31,7 @@ export function triage(
       alert.labels.environment,
       alert.labels.service,
       alert.labels.alertname,
-      alert.fingerprint || Object.entries(alert.labels).sort(),
+      alert.fingerprint || Object.entries(alert.labels).sort(([a], [b]) => a.localeCompare(b, "en")),
       Date.parse(alert.startsAt),
     ]);
     if (unique.get(id)?.status !== "resolved") unique.set(id, alert);
@@ -73,7 +73,7 @@ export function triage(
         ...new Set(
           active.map((a) => a.labels.pod || a.labels.instance).filter(Boolean),
         ),
-      ].sort();
+      ].sort((a, b) => a.localeCompare(b, "en"));
       const first = group[0].startsAt;
       const last = group.at(-1)!.startsAt;
       return {
@@ -288,7 +288,7 @@ export function babysit(pr: Pull, checks: Check[]): Finding[] {
       key: JSON.stringify([
         pr.html_url,
         pr.head.sha,
-        failed.map((c) => c.name).sort(),
+        failed.map((c) => c.name).sort((a, b) => a.localeCompare(b, "en")),
       ]),
       title: "PR #" + pr.number + " · " + failed.map((c) => c.name).join(", "),
       evidence: [

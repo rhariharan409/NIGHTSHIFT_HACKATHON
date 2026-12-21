@@ -7,3 +7,8 @@ node_modules/
 dist/
 .env
 runs/
+
+# Preserve the checked-in replay; new raw sessions stay local.
+/nightshift-events/audit-logs/*
+!/nightshift-events/audit-logs/20261220-210048/
+/nightshift-events/.gemini-key-rotated

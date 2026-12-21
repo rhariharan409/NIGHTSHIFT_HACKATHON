@@ -1,18 +1,14 @@
-import { AuditLogger, emitAuditEvent } from "./audit-logger.js";
+import { test } from "node:test";
+import assert from "node:assert/strict";
 import * as fs from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { AuditLogger, emitAuditEvent } from "./audit-logger.js";
 
-async function runTest() {
-  console.log("Starting audit logger test and demonstration...");
-
-  const logger = AuditLogger.getInstance(".omega/audit", "audit-events.jsonl");
-  const logPath = logger.logFilePathProperty();
-  console.log(`Log file path: ${logPath}`);
-
-  // Clear existing log file if present for clean test run
-  if (fs.existsSync(logPath)) {
-    fs.writeFileSync(logPath, "", "utf8");
-  }
-
+test("concurrent audit writes preserve all events and redact sensitive metadata", async (t) => {
+  const dir = fs.mkdtempSync(join(tmpdir(), "nightshift-audit-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const logger = AuditLogger.getInstance(dir, "events.jsonl");
   const executionId = "exec-test-123";
   const agentId = "night-shift-agent";
 
@@ -60,43 +56,12 @@ async function runTest() {
 
   await Promise.all(concurrentPromises);
 
-  // 3. Read back and verify JSONL file contents
-  console.log("\nReading back generated JSONL file:");
-  if (!fs.existsSync(logPath)) {
-    throw new Error(`Log file not found at ${logPath}`);
-  }
-
-  const content = fs.readFileSync(logPath, "utf8");
-  const lines = content.trim().split("\n").filter(Boolean);
-
-  console.log(`Total events recorded: ${lines.length}`);
-
-  lines.forEach((line, idx) => {
-    const parsed = JSON.parse(line);
-    console.log(`\nEvent [${idx + 1}]:`);
-    console.log(JSON.stringify(parsed, null, 2));
-
-    // Verify properties
-    if (!parsed.eventId || !parsed.timestamp || !parsed.executionId) {
-      throw new Error(`Event ${idx + 1} missing required base fields.`);
-    }
-
-    // Verify secret redaction
-    if (parsed.metadata) {
-      for (const [k, v] of Object.entries(parsed.metadata)) {
-        if (/token|secret|password|auth|credential|api[-_]?key/i.test(k)) {
-          if (v !== "[REDACTED]") {
-            throw new Error(`Secret not redacted for key '${k}': ${v}`);
-          }
-        }
-      }
-    }
-  });
-
-  console.log("\nAudit logger test completed successfully with all records verified and secrets redacted!");
-}
-
-runTest().catch((err) => {
-  console.error("Audit logger test failed:", err);
-  process.exit(1);
+  const lines = fs.readFileSync(logger.logFilePathProperty(), "utf8").trim().split("\n");
+  const records = lines.map(line => JSON.parse(line));
+  assert.equal(records.length, 3);
+  assert.equal(new Set(records.map(r => r.eventId)).size, 3);
+  assert.ok(records.every(r => r.executionId === executionId && r.timestamp));
+  assert.equal(records[0].metadata.apiKey, "[REDACTED]");
+  assert.equal(records[0].metadata.password, "[REDACTED]");
+  assert.equal(records[1].metadata.authToken, "[REDACTED]");
 });

@@ -10,9 +10,11 @@ $secure = Read-Host "Paste the new Gemini API key" -AsSecureString
 $key = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
 if (-not $key -or $key.Length -lt 20) { Write-Host "No key entered; nothing changed." -ForegroundColor Yellow; exit 1 }
 
-$key | & "E:\Tools\Tirion\tirion.exe" auth set google | Out-Null
+$tirion = if ($env:TIRION_BIN) { $env:TIRION_BIN } else { "tirion" }
+$key | & $tirion auth set google | Out-Null
 $t = $LASTEXITCODE
-& node "$env:APPDATA\npm\node_modules\@future-agi\omega\omega-launch.cjs" login google --api-key --key $key | Out-Null
+$launcher = if ($env:OMEGA_LAUNCHER) { $env:OMEGA_LAUNCHER } else { Join-Path $env:APPDATA "npm/node_modules/@future-agi/omega/omega-launch.cjs" }
+& node $launcher login google --api-key --key $key | Out-Null
 $o = $LASTEXITCODE
 $key = $null
 

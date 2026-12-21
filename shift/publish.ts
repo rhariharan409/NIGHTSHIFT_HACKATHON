@@ -15,7 +15,7 @@ const base = values.base;
 const sha = /^[a-f0-9]{40}$/;
 if (
   !repo ||
-  !/^[\w.-]+\/[\w.-]+$/.test(repo) ||
+  !/^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(repo) ||
   !base ||
   !sha.test(base) ||
   !commit ||
@@ -82,7 +82,7 @@ const ref = "refs/heads/" + branch;
 const current = git("ls-remote", "--heads", url, ref).split("\t")[0];
 if (current !== commit && current !== (pr ? base : ""))
   throw Error("Remote branch changed. Review again.");
-console.log("Target", repo, branch, commit);
+console.log("Target", JSON.stringify({ repo, branch, commit }));
 if (!values.approve) {
   console.log(
     "Preview only. Review the commit and tests before adding --approve.",
@@ -97,7 +97,7 @@ if (!values.approve) {
       url,
       commit + ":" + ref,
     );
-  if (pr) console.log(pr.html_url);
+  if (pr) console.log(JSON.stringify(pr.html_url));
   else {
     const existing = await github(
       "/pulls?state=all&head=" +
@@ -117,6 +117,6 @@ if (!values.approve) {
           commit +
           " before merging.",
       }));
-    console.log(result.html_url);
+    console.log(JSON.stringify(result.html_url));
   }
 }

@@ -19,7 +19,7 @@ const { values } = parseArgs({
 });
 const live = !!values.live;
 const sources: Source[] = ["alerts", "drift", "prs", "techdebt", "deps", "flaky"];
-const selected = sources.filter((s) => !values.source || s === values.source);
+const selected = sources.filter((s) => values.source === undefined || s === values.source);
 const duration = Number(values.minutes ?? 0);
 const interval = Number(values.interval ?? 300);
 const shift = values.shift ?? "default";
@@ -40,7 +40,7 @@ const folder =
   [
     mode,
     shift,
-    values.source ?? "all",
+    selected.length === 1 ? selected[0] : "all",
     values.tirion ? "tirion" : "local",
   ].join("-");
 mkdirSync(folder, { recursive: true });

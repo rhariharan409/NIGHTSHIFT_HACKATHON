@@ -47,7 +47,7 @@ export async function techDebt(live: boolean): Promise<Finding[]> {
   }
   const shiftFiles = await scanDir("shift");
   const scriptFiles = await scanDir("scripts");
-  const files = [...shiftFiles, ...scriptFiles].sort();
+  const files = [...shiftFiles, ...scriptFiles].sort((a, b) => a.localeCompare(b, "en"));
 
   const findings: Finding[] = [];
   for (const file of files) {
