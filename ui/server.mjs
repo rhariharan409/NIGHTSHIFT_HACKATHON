@@ -79,6 +79,7 @@ function redact(text) {
 }
 
 const activeRunsByScenario = new Map(); // scenarioId -> runId
+const lastRunByScenario = new Map(); // scenarioId -> runId
 const runs = new Map(); // runId -> { runId, scenarioId, clients: Set, proc }
 
 let activeShiftProc = null;
@@ -189,44 +190,27 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === "GET" && pathname.startsWith("/api/report/")) {
     const id = pathname.slice("/api/report/".length);
-    let reportContent = "No report found for this scenario yet.";
+    let reportContent = null;
 
-    const cand1 = path.join(process.cwd(), "runs", `demo-default-${id}-local`, "report.md");
-    if (fs.existsSync(cand1)) {
-      reportContent = fs.readFileSync(cand1, "utf8");
-    } else {
-      const candAll = path.join(process.cwd(), "runs", "demo-default-all-local", "report.md");
-      if (fs.existsSync(candAll)) {
-        reportContent = fs.readFileSync(candAll, "utf8");
-      } else {
-        const nsDir = path.join(process.cwd(), "nightshift-events", id, "runs");
-        if (fs.existsSync(nsDir)) {
-          try {
-            const subs = fs.readdirSync(nsDir);
-            for (const sub of subs) {
-              const rep = path.join(nsDir, sub, "report.md");
-              if (fs.existsSync(rep)) {
-                reportContent = fs.readFileSync(rep, "utf8");
-                break;
-              }
-            }
-          } catch {}
-        } else {
-          const alDir = path.join(process.cwd(), "nightshift-events", "audit-logs");
-          if (fs.existsSync(alDir)) {
-            try {
-              const sessions = fs.readdirSync(alDir);
-              for (const sess of sessions) {
-                const rep = path.join(alDir, sess, id, "report.md");
-                if (fs.existsSync(rep)) {
-                  reportContent = fs.readFileSync(rep, "utf8");
-                  break;
-                }
-              }
-            } catch {}
-          }
-        }
+    const runId = lastRunByScenario.get(id);
+    if (runId) {
+      const candUi = path.join(process.cwd(), "runs", `demo-ui-${runId}-${id}-local`, "report.md");
+      if (fs.existsSync(candUi)) {
+        reportContent = fs.readFileSync(candUi, "utf8");
       }
+    }
+
+    if (!reportContent) {
+      const cand1 = path.join(process.cwd(), "runs", `demo-default-${id}-local`, "report.md");
+      if (fs.existsSync(cand1)) {
+        reportContent = fs.readFileSync(cand1, "utf8");
+      }
+    }
+
+    if (!reportContent) {
+      res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("No report yet for this card. Press Run first.");
+      return;
     }
 
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
@@ -252,7 +236,11 @@ const server = http.createServer(async (req, res) => {
             const agentId = String(ev.agentId || "");
             const actionType = String(ev.actionType || "");
             const matchAgent = agentId.toLowerCase().includes(id.toLowerCase());
-            const matchAction = actionType.startsWith("techdebtfix") || actionType.startsWith("flakyfix") || actionType.startsWith("depfix");
+            let fixPrefix = "";
+            if (id === "techdebt") fixPrefix = "techdebtfix";
+            else if (id === "flaky") fixPrefix = "flakyfix";
+            else if (id === "deps") fixPrefix = "depfix";
+            const matchAction = fixPrefix ? actionType.startsWith(fixPrefix) : false;
 
             if (matchAgent || matchAction) {
               events.push(ev);
@@ -312,6 +300,15 @@ const server = http.createServer(async (req, res) => {
 
     const targetCmd = (mode === "apply" && scenario.fix) ? scenario.fix : scenario.run;
     const runId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    lastRunByScenario.set(scenarioId, runId);
+
+    const args = [...targetCmd.args];
+    if (mode !== "apply") {
+      const sourceIndex = targetCmd.args.indexOf("--source");
+      if (sourceIndex !== -1 && sourceIndex + 1 < targetCmd.args.length) {
+        args.push("--shift", "ui-" + runId);
+      }
+    }
 
     const runInfo = {
       runId,
@@ -322,7 +319,7 @@ const server = http.createServer(async (req, res) => {
     runs.set(runId, runInfo);
     activeRunsByScenario.set(scenarioId, runId);
 
-    const proc = spawn(targetCmd.cmd, targetCmd.args, {
+    const proc = spawn(targetCmd.cmd, args, {
       cwd: targetCmd.cwd ? targetCmd.cwd : process.cwd(),
       shell: true,
       windowsHide: true
@@ -346,7 +343,7 @@ const server = http.createServer(async (req, res) => {
       const endMsg = `\n[Process exited with code ${code}]\n`;
       const redEnd = redact(endMsg);
       for (const client of runInfo.clients) {
-        client.write(`data: ${JSON.stringify({ text: redEnd })}\n`);
+        client.write(`data: ${JSON.stringify({ text: redEnd })}\n\n`);
         client.write("data: [DONE]\n\n");
         client.end();
       }
