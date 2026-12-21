@@ -26,7 +26,7 @@ export async function docCheck(repo, tag = "check") {
 
   const checks = [];
   for (const file of docFiles) {
-    const text = fs.readFileSync(path.join(repo, file), "utf8");
+    const text = fs.readFileSync(path.join(repo, file), "utf8").replace(/\r\n/g, "\n");
     for (const block of text.matchAll(/```js\n([\s\S]*?)```/g)) {
       const code = block[1];
       const names = [...code.matchAll(/import\s*\{([^}]*)\}\s*from\s*["']mathkit["']/g)].flatMap((m) => m[1].split(",").map((s) => s.trim()).filter(Boolean));
