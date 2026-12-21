@@ -4,7 +4,7 @@
 // Examples are text (possibly model-written), so they run fenced.
 import fs from "node:fs";
 import path from "node:path";
-import { FORBIDDEN, runFenced, writeText } from "./lib/core.mjs";
+import { FORBIDDEN, runFenced, writeText } from "../lib/core.mjs";
 
 export async function docCheck(repo, tag = "check") {
   const problems = [];

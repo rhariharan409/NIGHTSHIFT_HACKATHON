@@ -27,8 +27,7 @@ Each desk works on its own sample repository (`template/`) and a simulated feed
 
 Requires Node 24+, Git, the `omega` CLI (npm) and `tirion.exe`; both use a Google
 Gemini key. SonarCloud is optional: set `SONAR_TOKEN`, `SONAR_ORGANIZATION` and
-`SONAR_PROJECT_KEY`. Paths in the scripts assume `E:\Nightshift_hackathon` and
-`E:\Tools\Tirion`; edit `config.json` and the `.ps1` files to move them.
+`SONAR_PROJECT_KEY`. Desk paths resolve from the checkout. Put Tirion on PATH or set TIRION_BIN to its executable. Set OMEGA_LAUNCHER if Omega is installed outside the default Windows npm prefix.
 
 ## Audit logs
 

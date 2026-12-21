@@ -1,12 +1,20 @@
 // Shared engine for the night-shift desks: process runner, hash-chained audit
 // log, Omega and Tirion callers with quota-aware model fallback, SonarCloud
 // scan, fenced repro runner, and the timed feed loop.
+import { eventsRoot, omega, tirion } from "./paths.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { spawn } from "node:child_process";
 
 export const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8").replace(/^\uFEFF/, ""));
+export function deskConfig(file) {
+  const config = readJson(file);
+  config.omega.launcher = omega;
+  config.tirion.exe = tirion;
+  return config;
+}
+
 export const writeText = (p, s) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
@@ -28,7 +36,7 @@ export function run(cmd, args, { cwd, timeoutMs = 120000, env, input } = {}) {
     child.stderr.on("data", (d) => { stderr += d; });
     if (input !== undefined) child.stdin.write(input);
     child.stdin.end();
-    const timer = setTimeout(() => { timedOut = true; spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true }); }, timeoutMs);
+    const timer = setTimeout(() => { timedOut = true; spawn(path.join(process.env.SystemRoot, "System32", "taskkill.exe"), ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true }); }, timeoutMs);
     const finish = (code) => { if (settled) return; settled = true; clearTimeout(timer); resolve({ code, stdout, stderr, ms: Date.now() - started, timedOut }); };
     child.on("error", (e) => { stderr += String(e); finish(-1); });
     child.on("close", (code) => finish(code ?? -1));
@@ -44,6 +52,7 @@ export function extractJson(text) {
 
 // ---------- run folder + audit ----------
 export function createRun(root, kind) {
+  if (kind && !/^[a-z0-9_-]{1,64}$/i.test(kind)) throw new Error("Invalid run name");
   const runId = new Date().toISOString().replace(/[-:]/g, "").replace(/\..*/, "").replace("T", "-") + (kind ? `-${kind}` : "");
   const RUN = path.join(root, "runs", runId);
   const dirs = { runId, RUN, ARTIFACTS: path.join(RUN, "artifacts"), OMEGA_WORK: path.join(RUN, "omega-work") };
@@ -79,7 +88,7 @@ export function createModelPool(audit) {
   const until = {}; // model -> ms timestamp it is benched until
   // add-gemini-key.ps1 touches this file after storing a new key: models
   // benched before that moment get another chance on the new key.
-  const marker = process.env.NIGHTSHIFT_KEY_MARKER || "E:\\Nightshift_hackathon\\.gemini-key-rotated";
+  const marker = process.env.NIGHTSHIFT_KEY_MARKER || path.join(eventsRoot, ".gemini-key-rotated");
   let keyStamp = fs.existsSync(marker) ? fs.statSync(marker).mtimeMs : 0;
   const checkKey = () => {
     const now = fs.existsSync(marker) ? fs.statSync(marker).mtimeMs : 0;
@@ -138,6 +147,7 @@ export async function tirionCall({ config, audit, pool, cwd, prompt, ref, artifa
     const budget = deadline ? fixBudgetSeconds(config, deadline) : (timeoutSeconds ?? config.tirion.timeoutSeconds);
     if (!budget) { audit("tirion", "tirion.out_of_time", { reason: "run window ends before another attempt fits" }, ref); return null; }
     audit("tirion", "tirion.request", { model, timeout_s: budget, access }, ref);
+    fs.rmSync(resultFile, { force: true });
     const r = await run(config.tirion.exe, ["-C", cwd, "--prompt", prompt,
       "--build-provider-profile", config.tirion.provider, "--build-base-model", model,
       "--format", "result-json", "--result-file", resultFile, "--timeout", String(budget),
@@ -146,7 +156,7 @@ export async function tirionCall({ config, audit, pool, cwd, prompt, ref, artifa
     writeText(path.join(artifactsDir, `tirion-${model}.stderr.txt`), r.stderr);
     const parsed = extractJson(r.stdout) || (fs.existsSync(resultFile) ? extractJson(fs.readFileSync(resultFile, "utf8")) : null);
     const usd = parsed?.usage?.session?.estimated_usd_micros ?? 0;
-    if (parsed?.outcome?.status === "completed") {
+    if (r.code === 0 && !r.timedOut && parsed?.outcome?.status === "completed") {
       audit("tirion", "tirion.result", { model, session_id: parsed.session_id, tools: parsed.tools, permissions: parsed.permissions,
         model_steps: parsed.model_steps, cost_usd: usd / 1e6, summary: clip(parsed.final_text, 1200) }, ref);
       return { model, usd, ...parsed };
@@ -225,7 +235,7 @@ export const FORBIDDEN = /child_process|worker_threads|node:fs|["']fs["']|fs\/pr
 
 // Model-written code runs read-only inside the sandbox, with no child processes.
 export function runFenced(sandbox, file, timeoutSeconds = 20) {
-  return run(process.execPath, ["--permission", `--allow-fs-read=${sandbox}`, file], { cwd: path.dirname(file), timeoutMs: timeoutSeconds * 1000 });
+  return run(process.execPath, ["--permission", `--allow-fs-read=${sandbox}`, file], { cwd: path.dirname(file), env: { SystemRoot: process.env.SystemRoot }, timeoutMs: timeoutSeconds * 1000 });
 }
 
 export function classifyRepro(r) {

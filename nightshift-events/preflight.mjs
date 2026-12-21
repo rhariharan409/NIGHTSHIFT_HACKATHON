@@ -6,8 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const TIRION = "E:\\Tools\\Tirion\\tirion.exe";
-const OMEGA = path.join(process.env.APPDATA, "npm", "node_modules", "@future-agi", "omega", "omega-launch.cjs");
+import { tirion as TIRION, omega as OMEGA } from "./lib/paths.mjs";
 const MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemma-4-31b-it"];
 const c = { g: (s) => `\x1b[32m${s}\x1b[0m`, r: (s) => `\x1b[31m${s}\x1b[0m`, y: (s) => `\x1b[33m${s}\x1b[0m`, b: (s) => `\x1b[1;36m${s}\x1b[0m`, d: (s) => `\x1b[2m${s}\x1b[0m` };
 
@@ -15,7 +14,8 @@ function run(cmd, args, { input, timeoutMs = 120000, cwd } = {}) {
   return new Promise((resolve) => {
     let out = "", err = "";
     const p = spawn(cmd, args, { windowsHide: true, cwd });
-    const t = setTimeout(() => spawn("taskkill", ["/PID", String(p.pid), "/T", "/F"]), timeoutMs);
+    const t = setTimeout(() => spawn(path.join(process.env.SystemRoot, "System32", "taskkill.exe"), ["/PID", String(p.pid), "/T", "/F"]), timeoutMs);
+    p.on("error", (error) => { clearTimeout(t); resolve({ code: -1, out, err: error.message }); });
     p.stdout.on("data", (d) => (out += d));
     p.stderr.on("data", (d) => (err += d));
     p.on("close", (code) => { clearTimeout(t); resolve({ code, out, err }); });

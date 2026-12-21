@@ -7,8 +7,9 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 
+import { eventsRoot as NS } from "./lib/paths.mjs";
+
 const [session, tag, pidsFile] = process.argv.slice(2);
-const NS = "E:\\Nightshift_hackathon";
 const DESKS = ["issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer"];
 const timeline = path.join(session, "timeline.log");
 const seen = Object.fromEntries(DESKS.map((d) => [d, 0]));
@@ -47,6 +48,9 @@ function sync() {
     const p = path.join(dir, "audit.jsonl");
     if (!fs.existsSync(p)) continue;
     const lines = fs.readFileSync(p, "utf8").split("\n").filter(Boolean);
+    if (lines.length) {
+      try { JSON.parse(lines.at(-1)); } catch { lines.pop(); } // Retry a partial record on the next poll.
+    }
     const fresh = lines.slice(seen[desk]);
     seen[desk] = lines.length;
     if (fresh.length) fs.appendFileSync(timeline, fresh.map((l) => {
@@ -58,6 +62,7 @@ function sync() {
 
 function verify(file) {
   const lines = fs.readFileSync(file, "utf8").split("\n").filter(Boolean);
+  if (!lines.length) return { intact: false, records: 0, brokenAt: 1 };
   let prev = "GENESIS";
   for (const [i, line] of lines.entries()) {
     const { hash, ...rec } = JSON.parse(line);
@@ -86,8 +91,10 @@ for (const desk of DESKS) {
   const tirionUsd = recs.filter((r) => r.event === "tirion.result" || r.event === "tirion.attempt_failed").reduce((s, r) => s + (r.data.cost_usd ?? 0), 0);
   cost += tirionUsd;
   const omegaOk = recs.filter((r) => r.event === "omega.result").length, omegaFail = recs.filter((r) => r.event === "omega.gave_up").length;
+  const minutes = v.first && v.last ? ((Date.parse(v.last) - Date.parse(v.first)) / 60000).toFixed(1) : "unknown";
+  const errors = recs.filter(r => ["item.error", "desk.crashed"].includes(r.event)).length;
   const benched = [...new Set(recs.filter((r) => r.event === "model.benched").map((r) => `${r.data.model} (${r.data.reason})`))];
-  rows.push(`| ${desk} | ${v.intact ? "INTACT" : `BROKEN at ${v.brokenAt}`} | ${v.records} | ${v.first ?? "-"} -> ${v.last ?? "-"} (${v.lastEvent ?? "-"}) | Omega ok ${omegaOk}, gave up ${omegaFail}; Tirion $${tirionUsd.toFixed(4)}; ${res ? JSON.stringify(res) : "no result.json"}${benched.length ? `; quota: ${benched.join(", ")}` : ""} |`);
+  rows.push(`| ${desk} | ${v.intact ? "INTACT" : `BROKEN at ${v.brokenAt}`} | ${v.records} | ${v.first ?? "-"} -> ${v.last ?? "-"} (${v.lastEvent ?? "-"}) | Elapsed ${minutes} min; item/crash errors ${errors}; Omega ok ${omegaOk}, gave up ${omegaFail}; Tirion $${tirionUsd.toFixed(4)}; ${res ? JSON.stringify(res) : "no result.json"}${benched.length ? `; quota: ${benched.join(", ")}` : ""} |`);
 }
 fs.writeFileSync(path.join(session, "SUMMARY.md"), [
   `# Night shift session ${tag}`, ``, `Finished: ${new Date().toISOString()}`, `Tirion spend (estimated): $${cost.toFixed(4)}`, ``,

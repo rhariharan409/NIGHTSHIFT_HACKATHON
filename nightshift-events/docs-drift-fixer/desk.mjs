@@ -7,12 +7,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import * as core from "./lib/core.mjs";
+import * as core from "../lib/core.mjs";
 import { docCheck } from "./doccheck.mjs";
 
 const { readJson, writeText, sha256, nowIso, clip } = core;
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const config = readJson(path.join(ROOT, "config.json"));
+const config = core.deskConfig(path.join(ROOT, "config.json"));
 const args = core.commonArgs(config);
 const { runId, RUN, ARTIFACTS, OMEGA_WORK } = core.createRun(ROOT, args.kind);
 const SANDBOX = path.join(RUN, "mathkit");

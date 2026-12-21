@@ -1,6 +1,6 @@
 # Night Shift
 
-Run the three maintenance checks with Node 22.18+ and npm from this directory.
+The offline demo checks alerts, Kubernetes drift, PRs, technical debt, dependencies and flaky tests. Run it with Node 22.18+ and npm from this directory.
 
 ```powershell
 npm ci
@@ -9,6 +9,8 @@ npm test
 npm run typecheck
 Get-Content -Encoding UTF8 runs/demo-default-all-local/report.md
 ```
+
+To replay the three-desk session, read the [recorded outcomes](nightshift-events/audit-logs/20261220-210048/SUMMARY.md) and [timestamped timeline](nightshift-events/audit-logs/20261220-210048/timeline.log). To run the desks on Windows, follow the [desk setup](nightshift-events/README.md).
 
 The demo uses synthetic checkout data in `shift/demo.json`. Use `npm start -- --source alerts`, `--source drift` or `--source prs` for one check. Omega uses a deterministic routing policy to execute a registered detector tool and a separate review tool for each finding. Each completed invocation has an Omega run ID in events.log. SQLite stores checkpoints and reusable proposals. Offline reviews produce checklists.
 
