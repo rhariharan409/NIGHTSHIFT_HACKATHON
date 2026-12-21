@@ -384,7 +384,13 @@ const server = http.createServer(async (req, res) => {
   }
 
   // Serve ui/index.html at root
-  if (req.method === "GET" && (pathname === "/" || pathname === "/index.html")) {
+  if (req.method === "GET" && pathname === "/") {
+    res.writeHead(302, { "Location": "/v2/index.html" });
+    res.end();
+    return;
+  }
+
+  if (req.method === "GET" && pathname === "/index.html") {
     try {
       const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
       res.writeHead(200, { "Content-Type": "text/html" });
@@ -393,6 +399,23 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(500, { "Content-Type": "text/plain" });
       res.end("Internal Server Error: index.html not found");
     }
+    return;
+  }
+
+  if (req.method === "GET" && pathname.startsWith("/v2/")) {
+    const filePath = path.join(__dirname, "v2", path.basename(pathname));
+    if (fs.existsSync(filePath)) {
+      const ext = path.extname(filePath);
+      let contentType = "text/plain";
+      if (ext === ".html") contentType = "text/html";
+      else if (ext === ".css") contentType = "text/css";
+      else if (ext === ".js") contentType = "text/javascript";
+      res.writeHead(200, { "Content-Type": contentType });
+      res.end(fs.readFileSync(filePath));
+      return;
+    }
+    res.writeHead(404, { "Content-Type": "text/plain" });
+    res.end("Not Found");
     return;
   }
 
