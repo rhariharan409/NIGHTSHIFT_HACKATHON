@@ -1,0 +1,62 @@
+--- a/shift/sources.ts
++++ b/shift/sources.ts
+@@ -1,3 +1,6 @@
++import { ghost } from "./events/scenarios/ghost.js";
++import { protection } from "./events/scenarios/protection.js";
++import { misleading } from "./events/scenarios/misleading.js";
+ import { parseAllDocuments } from "yaml";
+ import { execFile } from "node:child_process";
+ import { promisify } from "node:util";
+@@ -9,7 +12,7 @@
+ import { flaky } from "./scenarios/flaky.js";
+ import demo from "./demo.json" with { type: "json" };
+ 
+-export type Source = "alerts" | "drift" | "prs" | "techdebt" | "deps" | "flaky";
++export type Source = "alerts" | "drift" | "prs" | "techdebt" | "deps" | "flaky" | "ghost" | "protection" | "misleading";
+ const env = process.env;
+ async function read(path?: string) {
+   if (!path) throw Error("Missing snapshot path");
+@@ -188,6 +191,9 @@
+       return techDebt(live);
+     case "deps":
+       return deps(live);
++    case "ghost": return ghost(live);
++    case "protection": return protection(live);
++    case "misleading": return misleading(live);
+     case "flaky":
+       return flaky(live);
+   }
+--- a/shift/agents.ts
++++ b/shift/agents.ts
+@@ -57,6 +57,9 @@
+     prs: "Give a concise PR troubleshooting checklist. State what to inspect and how to verify a fix. Root cause and project toolchain are unknown. Omit commands, paths, guessed causes and example files.",
+     techdebt: "Give a concise tech debt remediation summary. State what to inspect and how to verify improvements. Root cause and project toolchain are unknown. Omit commands, paths, guessed causes and example files.",
+     deps: "Give a concise dependency update summary. State what to inspect and how to verify upgrades. Root cause and project toolchain are unknown. Omit commands, paths, guessed causes and example files.",
++    ghost: "Summarize ghost evidence and recommend human review only. No commands or changes.",
++    protection: "Summarize protection evidence and recommend human review only. No commands or changes.",
++    misleading: "Summarize misleading evidence and recommend human review only. No commands or changes.",
+     flaky: "Give a concise flaky and broken test remediation summary. State what to inspect and how to verify stability. Root cause and project toolchain are unknown. Omit commands, paths, guessed causes and example files.",
+   }[source];
+   const prompt =
+--- a/shift/run.ts
++++ b/shift/run.ts
+@@ -18,7 +18,7 @@
+   },
+ });
+ const live = !!values.live;
+-const sources: Source[] = ["alerts", "drift", "prs", "techdebt", "deps", "flaky"];
++const sources: Source[] = ["alerts", "drift", "prs", "techdebt", "deps", "flaky", "ghost", "protection", "misleading"];
+ const selected = sources.filter((s) => !values.source || s === values.source);
+ const duration = Number(values.minutes ?? 0);
+ const interval = Number(values.interval ?? 300);
+--- a/shift/demo.json
++++ b/shift/demo.json
+@@ -1,4 +1,8 @@
+ {
++  "ghost": {"fixture":"events/fixtures/ghost"},
++  "protection": {"fixture":"events/fixtures/protection"},
++  "misleading": {"fixture":"events/fixtures/misleading"},
++
+   "alerts": {
+     "alerts": [
+       {

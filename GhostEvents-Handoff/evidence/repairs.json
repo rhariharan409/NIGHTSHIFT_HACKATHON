@@ -1,0 +1,42 @@
+[
+  {
+    "name": "pagination",
+    "response": "9382e6f4c3a87c1f3e772c306a34534ebee440d6aba7e811ba5c6c13f66b09a1",
+    "source": "792513c96e7df6cc6eb84b3066e5edf827a9c2228fb6ac1ce678dd0b4d71a22b",
+    "input": 5808,
+    "output": 775,
+    "model": "qwen3:4b-nightshift",
+    "provider": "ollama",
+    "prompt": "Return Python source only. Do not use tools. Current file exactly:\ndef pages(items, size):\n    return items // size\nRegression: partial final pages are dropped. Count all pages for arbitrary nonnegative integer items and positive integer size. Keep signature. Change only return expression, integer arithmetic, no imports, calls, comments or tests. No shell. Return complete corrected function as final answer, code only. /no_think"
+  },
+  {
+    "name": "empty",
+    "response": "43b89f17e360d07a6e2c2c43a2db3cbc06ed7f2fa294ecc27b8db4b4fb70ddd4",
+    "source": "9ffc79cbe75b7175b1774cc4a98bf7427ae9251101ea2a9c523f77b107375272",
+    "input": 5904,
+    "output": 511,
+    "model": "qwen3:4b-nightshift",
+    "provider": "ollama",
+    "prompt": "Return Python source only. Do not use tools. Current file exactly:\ndef solve(xs):\n    return xs[0]\nReturn the first list element, or None for an empty list. Change only the return expression. No imports or tests. No shell. Return complete corrected function as final answer, code only. /no_think"
+  },
+  {
+    "name": "boundary",
+    "response": "83f4f083423729ea51158851786e5f6c3f455a09ccdfa3ac75bac589690dca57",
+    "source": "846ae69fefc184a58a5cd762bc345ab6cbb01556a2af3270e8cb89d10342aea1",
+    "input": 5909,
+    "output": 599,
+    "model": "qwen3:4b-nightshift",
+    "provider": "ollama",
+    "prompt": "Return Python source only. Do not use tools. Current file exactly:\ndef solve(xs):\n    return xs > 10\nReturn a boolean indicating whether integer xs meets the minimum of 10. Change only the return expression. No imports or tests. No shell. Return complete corrected function as final answer, code only. /no_think"
+  },
+  {
+    "name": "aggregate",
+    "response": "d7cddc403e2e4ad9d1d347b337c998f28869ffe4a4b201e9c5107e1b985201da",
+    "source": "fe34b83daf27909be975ea38ae6a8a22bdb74e86c13c1a1d5106953d750b3653",
+    "input": 5912,
+    "output": 469,
+    "model": "qwen3:4b-nightshift",
+    "provider": "ollama",
+    "prompt": "Return Python source only. Do not use tools. Current file exactly:\ndef solve(xs):\n    return sum(xs) + 1\nReturn total of all signed integer observations in list xs including repeats. Change only the return expression. No imports or tests. No shell. Return complete corrected function as final answer, code only. /no_think"
+  }
+]

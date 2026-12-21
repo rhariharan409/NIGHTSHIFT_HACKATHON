@@ -1,0 +1,14 @@
+Reference copy tsc --noEmit exit 0
+ghost 1
+protection 4
+misleading 5
+detect exit 0
+team tests exit 0
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13930.345

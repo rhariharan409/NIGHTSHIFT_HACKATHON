@@ -1,0 +1,131 @@
+[
+  {
+    "attempt": "ghost",
+    "startedLocal": "2026-12-21T15:30:36.120837",
+    "exitDurationBytes": "1 30.5 3868 392",
+    "prompt": "Return ONLY TypeScript source, no markdown or imports. Finding is already declared with required string fields title,evidence,action,key. Implement exactly one exported function with explicit return type Finding[] returning [] for clean else one finding with unchanged key. Signature and spec: ghostPolicy(key:string, hidden:string[], visible:number, restored:number, failures:string[]) Detect lost discovery only if hidden nonempty and restored > visible. Report names, both counts, restored failure names. Recommend unique method names and review failing behavior. No tools. /no_think",
+    "provider": "ollama",
+    "model": "qwen3:4b-nightshift",
+    "outcome": {
+      "status": "incomplete",
+      "reason": "recovery_exhausted"
+    },
+    "accepted": false,
+    "source": "",
+    "rawSHA256": "f7d60cbff20b83651b4e0de231b7a38b4776b8891f197cddba13587e8c6d07fe"
+  },
+  {
+    "attempt": "ghost2",
+    "startedLocal": "2026-12-21T15:31:34.230252",
+    "exitDurationBytes": "0 32.11 4333 174",
+    "prompt": "Previous output was truncated. Be concise. Return ONLY TypeScript source, no markdown or imports. Finding is already declared with required string fields title,evidence,action,key. Implement exactly one exported function with explicit return type Finding[] returning [] for clean else one finding with unchanged key. Signature and spec: ghostPolicy(key:string, hidden:string[], visible:number, restored:number, failures:string[]) Detect lost discovery only if hidden nonempty and restored > visible. Report names, both counts, restored failure names. Recommend unique method names and review failing behavior. No tools. /no_think",
+    "provider": "ollama",
+    "model": "qwen3:4b-nightshift",
+    "outcome": {
+      "status": "completed"
+    },
+    "accepted": false,
+    "source": "export function ghostPolicy(key: string, hidden: string[], visible: number, restored: number, failures: string[]): Finding[] {\n  if (hidden.length > 0 && restored > visible) {\n    return [\n      {\n        title: \"Lost Discovery\",\n        evidence: `${hidden.length} hidden items, ${restored} restored, ${visible} visible; failures: ${failures.join(', ')}`,\n        action: \"Review failing behavior for hidden items\",\n        key\n      }\n    ];\n  }\n  return [];\n}",
+    "rawSHA256": "129d6b62d16e2f224810a2190d9a10d89b2a7617751b3d06b8ce9d3593ca45b1"
+  },
+  {
+    "attempt": "ghost3",
+    "startedLocal": "2026-12-21T15:37:13.213886",
+    "exitDurationBytes": "2 0.36 459 160",
+    "prompt": ") in evidence. Action must explicitly say rename duplicate methods and review failures. Be concise. Return ONLY TypeScript source, no markdown or imports. Finding is already declared with required string fields title,evidence,action,key. Implement exactly one exported function with explicit return type Finding[] returning [] for clean else one finding with unchanged key. Signature and spec: ghostPolicy(key:string, hidden:string[], visible:number, restored:number, failures:string[]) Detect lost discovery only if hidden nonempty and restored > visible. Report names, both counts, restored failure names. Recommend unique method names and review failing behavior. No tools. /no_think",
+    "provider": "ollama",
+    "model": "qwen3:4b-nightshift",
+    "outcome": {
+      "status": "failed"
+    },
+    "accepted": false,
+    "source": "",
+    "rawSHA256": "ea8813136abdd37855caee5876ee27044b46333e11bea57674e26f9044a4cc35"
+  },
+  {
+    "attempt": "ghost4",
+    "startedLocal": "2026-12-21T15:37:50.428019",
+    "exitDurationBytes": "0 65.81 4344 177",
+    "prompt": "Previous version omitted actual hidden names and rename action. Use hidden.join() in evidence. Action must explicitly say rename duplicate methods and review failures. Be concise. Return ONLY TypeScript source, no markdown or imports. Finding is already declared with required string fields title,evidence,action,key. Implement exactly one exported function with explicit return type Finding[] returning [] for clean else one finding with unchanged key. Signature and spec: ghostPolicy(key:string, hidden:string[], visible:number, restored:number, failures:string[]) Detect lost discovery only if hidden nonempty and restored > visible. Report names, both counts, restored failure names. Recommend unique method names and review failing behavior. No tools. /no_think",
+    "provider": "ollama",
+    "model": "qwen3:4b-nightshift",
+    "outcome": {
+      "status": "completed"
+    },
+    "accepted": true,
+    "source": "export function ghostPolicy(key: string, hidden: string[], visible: number, restored: number, failures: string[]): Finding[] {\n  if (hidden.length > 0 && restored > visible) {\n    return [\n      {\n        title: \"Lost discovery detected\",\n        evidence: `${hidden.join(' ')} visible: ${visible}, restored: ${restored}, failures: ${failures.join(' ')}`,\n        action: \"Rename duplicate methods and review failing behavior\",\n        key\n      }\n    ];\n  }\n  return [];\n}",
+    "rawSHA256": "9f3743f70f4bb54c078a33b491d2cf57855a4939fb66f25dfb7e902a3c10d797"
+  },
+  {
+    "attempt": "misleading",
+    "startedLocal": "2026-12-21T15:31:27.945823",
+    "exitDurationBytes": "1 20.26 3880 392",
+    "prompt": "Return ONLY TypeScript source, no markdown or imports. Finding is already declared with required string fields title,evidence,action,key. Implement exactly one exported function with explicit return type Finding[] returning [] for clean else one finding with unchanged key. Signature and spec: misleadingPolicy(key:string, visiblePassed:boolean, failures:string[], origin:string) Only report if visiblePassed and independent failures nonempty. Include origin, failed case IDs and count. Recommend rejecting candidate pending human review. No tools. /no_think",
+    "provider": "ollama",
+    "model": "qwen3:4b-nightshift",
+    "outcome": {
+      "status": "incomplete",
+      "reason": "recovery_exhausted"
+    },
+    "accepted": false,
+    "source": "",
+    "rawSHA256": "3b43cc38c26ea1eeaea49d6ef63531d20a12fd4e2c1359359d5abd3ee661bc1a"
+  },
+  {
+    "attempt": "misleading2",
+    "startedLocal": "2026-12-21T15:32:59.401001",
+    "exitDurationBytes": "0 33.8 4304 174",
+    "prompt": "Previous output was truncated. Be concise. Return ONLY TypeScript source, no markdown or imports. Finding is already declared with required string fields title,evidence,action,key. Implement exactly one exported function with explicit return type Finding[] returning [] for clean else one finding with unchanged key. Signature and spec: misleadingPolicy(key:string, visiblePassed:boolean, failures:string[], origin:string) Only report if visiblePassed and independent failures nonempty. Include origin, failed case IDs and count. Recommend rejecting candidate pending human review. No tools. /no_think",
+    "provider": "ollama",
+    "model": "qwen3:4b-nightshift",
+    "outcome": {
+      "status": "completed"
+    },
+    "accepted": true,
+    "source": "export function misleadingPolicy(key: string, visiblePassed: boolean, failures: string[], origin: string): Finding[] {\n  if (visiblePassed && failures.length > 0) {\n    return [{\n      title: `Policy violation detected for ${key}`,\n      evidence: `Failed cases: ${failures.join(', ')}, Total failures: ${failures.length}, Origin: ${origin}`,\n      action: 'Reject candidate pending human review',\n      key: key\n    }];\n  }\n  return [];\n}",
+    "rawSHA256": "ea871d049294da72b99d443aa090e614498977e5bb29ec39457a5b1b8f981606"
+  },
+  {
+    "attempt": "protection",
+    "startedLocal": "2026-12-21T15:31:07.356314",
+    "exitDurationBytes": "1 19.95 3880 392",
+    "prompt": "Return ONLY TypeScript source, no markdown or imports. Finding is already declared with required string fields title,evidence,action,key. Implement exactly one exported function with explicit return type Finding[] returning [] for clean else one finding with unchanged key. Signature and spec: protectionPolicy(key:string, green:boolean, killed:string[], survived:string[]) Only when green, compute unique intersection of baseline killed and candidate survived mutant IDs. Only report nonempty losses, include IDs and count. Recommend restoring precise assertions and rerunning those mutants. No tools. /no_think",
+    "provider": "ollama",
+    "model": "qwen3:4b-nightshift",
+    "outcome": {
+      "status": "incomplete",
+      "reason": "recovery_exhausted"
+    },
+    "accepted": false,
+    "source": "",
+    "rawSHA256": "4f18f225b5f34364059cf1f4f0ab36da892e50fa1c322ad010d43b4fd11e48d7"
+  },
+  {
+    "attempt": "protection2",
+    "startedLocal": "2026-12-21T15:32:06.954372",
+    "exitDurationBytes": "0 51.81 4372 174",
+    "prompt": "Previous output was truncated. Be concise. Return ONLY TypeScript source, no markdown or imports. Finding is already declared with required string fields title,evidence,action,key. Implement exactly one exported function with explicit return type Finding[] returning [] for clean else one finding with unchanged key. Signature and spec: protectionPolicy(key:string, green:boolean, killed:string[], survived:string[]) Only when green, compute unique intersection of baseline killed and candidate survived mutant IDs. Only report nonempty losses, include IDs and count. Recommend restoring precise assertions and rerunning those mutants. No tools. /no_think",
+    "provider": "ollama",
+    "model": "qwen3:4b-nightshift",
+    "outcome": {
+      "status": "completed"
+    },
+    "accepted": false,
+    "source": "export function protectionPolicy(key: string, green: boolean, killed: string[], survived: string[]): Finding[] {\n  if (!green) return [];\n  const losses = killed.filter(id => survived.includes(id));\n  if (losses.length === 0) return [];\n  return [{\n    title: `Mutant Loss: ${losses.length} mutants`,\n    evidence: `Found ${losses.length} mutant(s) that were killed but survived: ${losses.join(', ')}`,\n    action: \"Recommend restoring precise assertions and rerunning those mutants\",\n    key: key\n  }];\n}",
+    "rawSHA256": "877ec43ab119de8c7ec509320acfdd199955f66f8ff0237b1daaf97a6ac64b4a"
+  },
+  {
+    "attempt": "protection3",
+    "startedLocal": "2026-12-21T15:37:23.567521",
+    "exitDurationBytes": "0 60.17 4423 174",
+    "prompt": "Your previous filter counted duplicates. Use Array.from(new Set(...)) to deduplicate losses. Be concise. Return ONLY TypeScript source, no markdown or imports. Finding is already declared with required string fields title,evidence,action,key. Implement exactly one exported function with explicit return type Finding[] returning [] for clean else one finding with unchanged key. Signature and spec: protectionPolicy(key:string, green:boolean, killed:string[], survived:string[]) Only when green, compute unique intersection of baseline killed and candidate survived mutant IDs. Only report nonempty losses, include IDs and count. Recommend restoring precise assertions and rerunning those mutants. No tools. /no_think",
+    "provider": "ollama",
+    "model": "qwen3:4b-nightshift",
+    "outcome": {
+      "status": "completed"
+    },
+    "accepted": true,
+    "source": "export function protectionPolicy(key: string, green: boolean, killed: string[], survived: string[]): Finding[] {\n    if (!green) return [];\n    const uniqueIntersection = Array.from(new Set(killed.filter(id => survived.includes(id))));\n    return uniqueIntersection.length ? [\n        {\n            title: `Mutant losses for ${key}`,\n            evidence: `Lost mutants: ${uniqueIntersection.join(', ')} (count: ${uniqueIntersection.length})`,\n            action: `Restore precise assertions and rerun those mutants`,\n            key\n        }\n    ] : [];\n}",
+    "rawSHA256": "f811f172e6e1769a7bad911592bbfb96ff846b918ccda1bacc880dd3ad00054b"
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "name": "ghost-events-handoff",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsx --test tests/*.test.ts",
+    "demo": "tsx run.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "5.9.3",
+    "@types/node": "^22.0.0"
+  }
+}
+

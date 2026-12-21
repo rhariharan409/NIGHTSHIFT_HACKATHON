@@ -1,0 +1,20 @@
+
+> test
+> tsx --test tests/*.test.ts
+
+✔ ghost / real Bottle duplicate and restored failure (1274.8919ms)
+✔ ghost / no duplicate in isolated local copy (1259.0781ms)
+✔ protection / green controls vs four losses (4355.6048ms)
+✔ protection / local clean (1481.4589ms)
+✔ protection / ignore duplicates and red or unrelated results (0.4347ms)
+✔ misleading / three synthetic and two historical findings (328.5847ms)
+✔ misleading / local correct and incorrect (428.3803ms)
+✔ misleading / visible failure is not false green (0.313ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10505.5091

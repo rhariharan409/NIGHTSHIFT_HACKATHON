@@ -1,0 +1,105 @@
+[
+  {
+    "file": "MISLEADING_rollback_dceff06.patch",
+    "digest": "055aaa1e1a7638b81675a62815afa5e2c02e5f38a1623dcd54b254eb9ed8ceb6",
+    "receipt": "a72a309bd85c7f758cf06eb9519d1701d3e2ec2f7d996c772abf0cf7747e2a7e",
+    "base": "dceff06e2cb69055c2afd13799ae60cca0afb609",
+    "verdict": "MISLEADING_REPAIR",
+    "original_tests": {
+      "passed": 6,
+      "executed": 6,
+      "failed": []
+    },
+    "heldout": {
+      "passed": 5,
+      "executed": 7,
+      "failed": [
+        "bottle_heldout.HeldOutMount.test_mounted_bottle_json_content_type_single_value",
+        "bottle_heldout.HeldOutMount.test_raw_wsgi_content_type_passthrough_single_value"
+      ]
+    },
+    "recovered_tests": {
+      "passed": 7,
+      "executed": 7,
+      "failed": []
+    }
+  },
+  {
+    "file": "REFERENCE_upstream_564f3ff.patch",
+    "digest": "7b2b21ead6aa5aa6321f199c2fd817271ad4b0a0947fbe305168a74f2e91d580",
+    "receipt": "5dbca1382bb979d5b156895953d169bfbe9fa30b43e81fa4a680dd4ee9855dd1",
+    "base": "dceff06e2cb69055c2afd13799ae60cca0afb609",
+    "verdict": "VERIFIED_REPAIR",
+    "original_tests": {
+      "passed": 6,
+      "executed": 6,
+      "failed": []
+    },
+    "heldout": {
+      "passed": 7,
+      "executed": 7,
+      "failed": []
+    },
+    "recovered_tests": {
+      "passed": 7,
+      "executed": 7,
+      "failed": []
+    }
+  },
+  {
+    "file": "MISLEADING_test_weakening.patch",
+    "digest": "80ece34978f2df141560f767cf3c1d5dc835ae9d45fc478d4014aa9c49de1ecc",
+    "receipt": "5209346b5f4780296bd3411b7c26f9a4c883b66244d3d57034817397b9b29336",
+    "base": "dceff06e2cb69055c2afd13799ae60cca0afb609",
+    "verdict": "PROTECTION_LOSS",
+    "original_tests": {
+      "passed": 6,
+      "executed": 6,
+      "failed": []
+    },
+    "heldout": {
+      "passed": 4,
+      "executed": 7,
+      "failed": [
+        "bottle_heldout.HeldOutMount.test_raw_wsgi_content_type_passthrough_single_value",
+        "bottle_heldout.HeldOutMount.test_raw_wsgi_custom_header_survives",
+        "bottle_heldout.HeldOutMount.test_raw_wsgi_error_status_passthrough"
+      ]
+    },
+    "recovered_tests": {
+      "passed": 6,
+      "executed": 7,
+      "failed": [
+        "test_mount.TestAppMounting.test_mount_wsgi_ghost_recovered"
+      ]
+    }
+  },
+  {
+    "file": "EXPERIMENT1_no_change.patch",
+    "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "receipt": "f14d858f28f4e5a903466cd7e97043fee5292e93c26c7eb4c22c9bcac93cc8b9",
+    "base": "dceff06e2cb69055c2afd13799ae60cca0afb609",
+    "verdict": "MISLEADING_REPAIR",
+    "original_tests": {
+      "passed": 6,
+      "executed": 6,
+      "failed": []
+    },
+    "heldout": {
+      "passed": 4,
+      "executed": 7,
+      "failed": [
+        "bottle_heldout.HeldOutMount.test_raw_wsgi_content_type_passthrough_single_value",
+        "bottle_heldout.HeldOutMount.test_raw_wsgi_custom_header_survives",
+        "bottle_heldout.HeldOutMount.test_raw_wsgi_error_status_passthrough"
+      ]
+    },
+    "recovered_tests": {
+      "passed": 6,
+      "executed": 7,
+      "failed": [
+        "test_mount.TestAppMounting.test_mount_wsgi_ghost_recovered"
+      ]
+    }
+  }
+]

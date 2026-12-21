@@ -1,0 +1,11 @@
+{
+  "ghost": {
+    "fixture": "fixtures/ghost"
+  },
+  "protection": {
+    "fixture": "fixtures/protection"
+  },
+  "misleading": {
+    "fixture": "fixtures/misleading"
+  }
+}
