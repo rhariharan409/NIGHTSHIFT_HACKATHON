@@ -1,5 +1,7 @@
 let scenarios = [];
 const runHistories = {}; // scenarioId -> array of run records
+let currentScenarioId = null;
+let cachedTechDebtResult = null;
 
 function escapeHtml(str) {
   if (!str) return '';
@@ -110,6 +112,9 @@ async function renderScenario(id) {
     runHistories[id] = [];
   }
 
+  currentScenarioId = id;
+  const isTechDebt = (id === 'techdebt');
+
   page.innerHTML = `
     <div style="margin-bottom: 24px;">
       <div class="eyebrow">${escapeHtml(s.id)}</div>
@@ -145,14 +150,28 @@ async function renderScenario(id) {
 
     <!-- Tabs -->
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchScenarioTab('output')">Run Output</button>
+      ${isTechDebt ? `<button class="tab-btn active" onclick="switchScenarioTab('findings')">Findings</button>` : ''}
+      <button class="tab-btn ${!isTechDebt ? 'active' : ''}" onclick="switchScenarioTab('output')">Run Output</button>
       <button class="tab-btn" onclick="switchScenarioTab('report')">Report</button>
       <button class="tab-btn" onclick="switchScenarioTab('audit')">Audit Trail</button>
       <button class="tab-btn" onclick="switchScenarioTab('history')">Run History (${runHistories[id].length})</button>
     </div>
 
     <!-- Tab Contents -->
-    <div id="tabContentOutput" class="scenario-tab">
+    ${isTechDebt ? `
+    <div id="tabContentFindings" class="scenario-tab">
+      <div class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="font-size: 1.1rem; margin: 0;">Tech Debt Findings</h3>
+          <div id="techdebtFilterContainer"></div>
+        </div>
+        <div id="techdebtSummary" style="margin-bottom: 12px; font-weight: 500; color: var(--muted);"></div>
+        <div id="techdebtFindingsContainer">Scanning...</div>
+      </div>
+    </div>
+    ` : ''}
+
+    <div id="tabContentOutput" class="scenario-tab" ${isTechDebt ? 'style="display: none;"' : ''}>
       <div class="panel">
         <h3 style="margin-bottom: 12px; font-size: 1.1rem;">Live Output</h3>
         <pre id="runOutput" class="output">Click "Run (dry)" to execute this scenario.</pre>
@@ -190,6 +209,10 @@ async function renderScenario(id) {
     });
   }
 
+  if (isTechDebt) {
+    loadTechDebtFindings();
+  }
+
   await loadScenarioData(id);
 }
 
@@ -197,19 +220,135 @@ function switchScenarioTab(tabName) {
   document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
   document.querySelectorAll('.scenario-tab').forEach(tab => tab.style.display = 'none');
 
-  if (tabName === 'output') {
-    document.querySelector('.tabs button:nth-child(1)').classList.add('active');
+  const isTechDebt = currentScenarioId === 'techdebt';
+  let btnIndex = 0;
+  if (isTechDebt) {
+    if (tabName === 'findings') btnIndex = 0;
+    else if (tabName === 'output') btnIndex = 1;
+    else if (tabName === 'report') btnIndex = 2;
+    else if (tabName === 'audit') btnIndex = 3;
+    else if (tabName === 'history') btnIndex = 4;
+  } else {
+    if (tabName === 'output') btnIndex = 0;
+    else if (tabName === 'report') btnIndex = 1;
+    else if (tabName === 'audit') btnIndex = 2;
+    else if (tabName === 'history') btnIndex = 3;
+  }
+
+  const btns = document.querySelectorAll('.tabs .tab-btn');
+  if (btns[btnIndex]) btns[btnIndex].classList.add('active');
+
+  if (tabName === 'findings') {
+    document.getElementById('tabContentFindings').style.display = 'block';
+    loadTechDebtFindings();
+  } else if (tabName === 'output') {
     document.getElementById('tabContentOutput').style.display = 'block';
   } else if (tabName === 'report') {
-    document.querySelector('.tabs button:nth-child(2)').classList.add('active');
     document.getElementById('tabContentReport').style.display = 'block';
   } else if (tabName === 'audit') {
-    document.querySelector('.tabs button:nth-child(3)').classList.add('active');
     document.getElementById('tabContentAudit').style.display = 'block';
   } else if (tabName === 'history') {
-    document.querySelector('.tabs button:nth-child(4)').classList.add('active');
     document.getElementById('tabContentHistory').style.display = 'block';
   }
+}
+
+async function loadTechDebtFindings() {
+  const container = document.getElementById('techdebtFindingsContainer');
+  const summaryDiv = document.getElementById('techdebtSummary');
+  const filterContainer = document.getElementById('techdebtFilterContainer');
+  if (!container) return;
+
+  container.innerHTML = 'Scanning...';
+  if (summaryDiv) summaryDiv.textContent = '';
+  if (filterContainer) filterContainer.innerHTML = '';
+
+  try {
+    const res = await fetch('/api/techdebt/scan');
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || 'Failed to scan tech debt');
+    }
+    const data = await res.json();
+    cachedTechDebtResult = data;
+    renderTechDebtFindingsView();
+  } catch (err) {
+    container.innerHTML = `<p style="color: var(--danger);">Failed to load tech debt findings: ${escapeHtml(err.message)}</p>`;
+  }
+}
+
+function renderTechDebtFindingsView() {
+  if (!cachedTechDebtResult) return;
+  const container = document.getElementById('techdebtFindingsContainer');
+  const summaryDiv = document.getElementById('techdebtSummary');
+  const filterContainer = document.getElementById('techdebtFilterContainer');
+  if (!container) return;
+
+  const { scannedFiles, issues } = cachedTechDebtResult;
+  const totalIssues = issues.length;
+  const autoFixableCount = issues.filter(i => i.autoFixable).length;
+
+  if (summaryDiv) {
+    summaryDiv.textContent = `Files scanned: ${scannedFiles} | Total issues: ${totalIssues} | Auto-fixable: ${autoFixableCount}`;
+  }
+
+  const rules = Array.from(new Set(issues.map(i => i.rule))).sort();
+  const currentFilter = document.getElementById('techdebtRuleSelect')?.value || 'All';
+
+  if (filterContainer) {
+    filterContainer.innerHTML = `
+      <label style="font-size: 0.85rem; color: var(--muted); margin-right: 6px;">Rule Filter:</label>
+      <select id="techdebtRuleSelect" onchange="renderTechDebtFindingsView()" style="padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.85rem;">
+        <option value="All" ${currentFilter === 'All' ? 'selected' : ''}>All</option>
+        ${rules.map(r => `<option value="${escapeHtml(r)}" ${currentFilter === r ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('')}
+      </select>
+    `;
+  }
+
+  const selectedRule = document.getElementById('techdebtRuleSelect')?.value || 'All';
+  const filteredIssues = selectedRule === 'All' ? issues : issues.filter(i => i.rule === selectedRule);
+
+  if (filteredIssues.length === 0) {
+    container.innerHTML = `<p style="color: var(--muted);">No findings match the selected filter.</p>`;
+    return;
+  }
+
+  let html = `
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="mono">File</th>
+          <th class="mono">Line</th>
+          <th class="mono">Rule</th>
+          <th class="mono">Severity</th>
+          <th class="mono">Auto-fixable</th>
+          <th class="mono">Message</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  for (const issue of filteredIssues) {
+    const file = escapeHtml(issue.file);
+    const line = escapeHtml(issue.line);
+    const rule = escapeHtml(issue.rule);
+    const severity = escapeHtml(issue.severity);
+    const autoFixable = issue.autoFixable ? 'Yes' : 'No';
+    const message = escapeHtml(issue.message);
+
+    html += `
+      <tr>
+        <td class="mono">${file}</td>
+        <td class="mono">${line}</td>
+        <td class="mono">${rule}</td>
+        <td class="mono">${severity}</td>
+        <td class="mono">${autoFixable}</td>
+        <td>${message}</td>
+      </tr>
+    `;
+  }
+
+  html += `</tbody></table>`;
+  container.innerHTML = html;
 }
 
 async function loadScenarioData(id) {

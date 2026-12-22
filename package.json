@@ -16,6 +16,7 @@
     "deps:fix": "tsx shift/scenarios/depfix.ts",
     "flaky:fix": "tsx shift/scenarios/flakyfix.ts",
     "techdebt:fix": "tsx shift/scenarios/techdebtfix.ts",
+    "techdebt:scan": "tsx shift/scenarios/techdebt-scan-cli.ts",
     "ui": "node ui/server.mjs"
   },
   "dependencies": {

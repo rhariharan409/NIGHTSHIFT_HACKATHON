@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import http from "node:http";
-import { spawn } from "node:child_process";
+import { spawn, execFile } from "node:child_process";
 import { URL } from "node:url";
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +14,7 @@ const scenarios = [
     title: "Tech Debt Remediation",
     description: "Detect and analyze tech debt in fixtures",
     run: { cmd: "npm", args: ["start", "--", "--source", "techdebt"] },
-    fix: { cmd: "npm", args: ["run", "techdebt:fix", "--", "shift/fixtures/techdebt-demo.ts"], targetFile: "shift/fixtures/techdebt-demo.ts" }
+    fix: { cmd: "npm", args: ["run", "techdebt:fix", "--", "shift/fixtures/techdebt-demo.ts", "--apply"], targetFile: "shift/fixtures/techdebt-demo.ts" }
   },
   {
     id: "deps",
@@ -419,8 +419,48 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+let techDebtScanPromise = null;
+let cachedTechDebtData = null;
+let cachedTechDebtTime = 0;
+const TECHDEBT_CACHE_TTL = 5000;
+
+  if (req.method === "GET" && pathname === "/api/techdebt/scan") {
+    const now = Date.now();
+    if (cachedTechDebtData && (now - cachedTechDebtTime < TECHDEBT_CACHE_TTL)) {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(cachedTechDebtData);
+      return;
+    }
+
+    if (!techDebtScanPromise) {
+      techDebtScanPromise = new Promise((resolve, reject) => {
+        execFile("npm", ["run", "-s", "techdebt:scan"], { shell: true, cwd: process.cwd(), maxBuffer: 10 * 1024 * 1024 }, (error, stdout, stderr) => {
+          techDebtScanPromise = null;
+          if (error) {
+            reject(stderr || error.message);
+            return;
+          }
+          cachedTechDebtData = stdout;
+          cachedTechDebtTime = Date.now();
+          resolve(stdout);
+        });
+      });
+    }
+
+    techDebtScanPromise.then(
+      (stdout) => {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(stdout);
+      },
+      (errMessage) => {
+        res.writeHead(500, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: errMessage }));
+      }
+    );
+    return;
+  }
+
   res.writeHead(404, { "Content-Type": "text/plain" });
-  res.end("Not Found");
 });
 
 server.listen(4000, '127.0.0.1', () => {
