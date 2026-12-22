@@ -1,5 +1,5 @@
 import { readFile, readdir } from "node:fs/promises";
-import { join, relative, resolve } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 import ts from "typescript";
 
 export type IssueRule = "console-log" | "any-type" | "todo" | "ts-ignore" | "long-file";
@@ -65,6 +65,14 @@ export async function scanTechDebt(dirs: string[]): Promise<TechDebtScanResult> 
     }
     scannedFiles++;
     const relPath = relative(process.cwd(), file).replaceAll("\\", "/");
+    const fileName = basename(file);
+    const firstLine = content.split(/\r?\n/)[0] || "";
+    const isCliScript =
+      relPath.startsWith("scripts/") ||
+      relPath.includes("/scripts/") ||
+      fileName === "run.ts" ||
+      fileName === "publish.ts" ||
+      firstLine.startsWith("#!");
 
     const sourceFile = ts.createSourceFile(
       file,
@@ -138,8 +146,10 @@ export async function scanTechDebt(dirs: string[]): Promise<TechDebtScanResult> 
             line: line + 1,
             rule: "console-log",
             severity: "low",
-            message: "console.log call",
-            autoFixable: true,
+            message: isCliScript
+              ? "console.log in a CLI script (likely intentional output)"
+              : "console.log call",
+            autoFixable: !isCliScript,
           });
         }
       }
