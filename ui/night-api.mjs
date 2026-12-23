@@ -105,7 +105,7 @@ function eventStatus(stamp) {
       recent: sup.filter((r) => !/heartbeat/.test(r.event)).slice(-8).map((r) => ({ ts: r.ts, event: r.event, data: r.data })) },
     summary: dir && fs.existsSync(path.join(dir, "SUMMARY.md")) ? fs.readFileSync(path.join(dir, "SUMMARY.md"), "utf8") : null,
     pull_plug: dir && fs.existsSync(path.join(dir, "pull-plug.log")) ? fs.readFileSync(path.join(dir, "pull-plug.log"), "utf8").trim().split(/\r?\n/) : [],
-    zip: fs.existsSync(path.join(LOGS, `nightshift-audit-${stamp}.zip`)),
+    zip: !!dir && fs.existsSync(path.join(LOGS, `nightshift-audit-${path.basename(dir)}.zip`)),
   };
 }
 
@@ -206,7 +206,7 @@ export async function handleNight(req, res, url) {
     const f = path.join(dir, "tool-usage.json");
     const fresh = fs.existsSync(f) && Date.now() - fs.statSync(f).mtimeMs < 120000;
     if (!fresh || url.searchParams.get("refresh") === "1") {
-      await new Promise((resolve) => { const c = spawn(process.execPath, [path.join(NS, "tool-usage.mjs"), stamp], { windowsHide: true }); c.on("close", resolve); });
+      await new Promise((resolve) => { const c = spawn(process.execPath, [path.join(NS, "tool-usage.mjs"), path.basename(dir)], { windowsHide: true }); c.on("close", resolve); });
     }
     const data = readJson(f);
     json(res, data ? 200 : 500, data ?? { error: "report not available" });

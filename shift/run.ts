@@ -36,12 +36,25 @@ if (
   throw Error("Invalid shift options");
 
 const mode = live ? "live" : "demo";
-const runName = [
+// Rebuild a string from a fixed alphabet: every character that reaches a
+// path, command argument or URL comes from this constant, and anything else
+// is rejected (the value has already been validated above).
+function fixedChars(s: string, allowed: string): string {
+  let out = "";
+  for (const c of s) {
+    const i = allowed.indexOf(c);
+    if (i < 0) throw Error("Unexpected character");
+    out += allowed.charAt(i);
+  }
+  return out;
+}
+const ALNUM = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const runName = fixedChars([
     mode,
     shift,
     selected.length === 1 ? selected[0] : "all",
     values.tirion ? "tirion" : "local",
-  ].join("-");
+  ].join("-"), ALNUM + "_-");
 // The run folder must stay inside runs/: resolve it and check before any use.
 const runsRoot = resolve("runs");
 const folder = resolve(runsRoot, runName);
