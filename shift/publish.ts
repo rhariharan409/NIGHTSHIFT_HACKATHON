@@ -34,8 +34,23 @@ const gitExe =
   [process.env.GIT_EXE, "C:\\Program Files\\Git\\cmd\\git.exe", "/usr/bin/git"].find(
     (p) => p && existsSync(p),
   ) ?? "git";
+// Rebuild a string from a fixed alphabet: every character that reaches a
+// path, command argument or URL comes from this constant, and anything else
+// is rejected (the value has already been validated above).
+function fixedChars(s: string, allowed: string): string {
+  let out = "";
+  for (const c of s) {
+    const i = allowed.indexOf(c);
+    if (i < 0) throw Error("Unexpected character");
+    out += allowed.charAt(i);
+  }
+  return out;
+}
+const ALNUM = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const GIT_ARG = ALNUM + "-_./:^=%+@";
+const API_PATH = ALNUM + "-_./:?&=%";
 function git(...args: string[]) {
-  return execFileSync(gitExe, args, { encoding: "utf8", timeout: 60000 }).trim();
+  return execFileSync(gitExe, args.map((a) => fixedChars(a, GIT_ARG)), { encoding: "utf8", timeout: 60000 }).trim();
 }
 async function github(path: string, body?: object) {
   const headers: Record<string, string> = {
@@ -43,7 +58,7 @@ async function github(path: string, body?: object) {
   };
   if (process.env.GITHUB_TOKEN)
     headers.Authorization = "Bearer " + process.env.GITHUB_TOKEN;
-  const response = await fetch("https://api.github.com/repos/" + repo + path, {
+  const response = await fetch("https://api.github.com/repos/" + fixedChars(repo + path, API_PATH), {
     method: body ? "POST" : "GET",
     headers,
     body: body && JSON.stringify(body),
