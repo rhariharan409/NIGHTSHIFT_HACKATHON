@@ -1,0 +1,91 @@
+2026-12-23T05:18:24.850Z desk               desk.start
+2026-12-23T05:18:25.010Z desk               desk.sandbox_ready
+2026-12-23T05:18:25.028Z desk               desk.resumed
+2026-12-23T05:28:25.132Z desk               desk.heartbeat
+2026-12-23T05:38:25.284Z desk               desk.heartbeat
+2026-12-23T05:43:25.365Z desk               item.started [b02]
+2026-12-23T05:43:25.538Z logs(sim)          logs.burst [b02]
+2026-12-23T05:43:25.543Z watcher            logs.scanned [b02]
+2026-12-23T05:43:25.546Z watcher            incident.opened [INC-001]
+2026-12-23T05:43:25.550Z omega:analyst      omega.request [INC-001]
+2026-12-23T05:43:31.231Z omega:analyst      omega.result [INC-001]
+2026-12-23T05:43:31.408Z desk               repro.ran [INC-001]
+2026-12-23T05:43:31.586Z desk               git.branch_created [INC-001]
+2026-12-23T05:43:31.588Z tirion             tirion.request [INC-001]
+2026-12-23T05:44:15.675Z tirion             tirion.result [INC-001]
+2026-12-23T05:44:16.612Z desk               fix.verified [INC-001]
+2026-12-23T05:44:16.935Z desk               git.commit [INC-001]
+2026-12-23T05:44:16.982Z sonar              sonar.skipped [INC-001]
+2026-12-23T05:44:16.990Z desk               approval.queued [INC-001]
+2026-12-23T05:44:17.303Z watcher            incident.note_written [INC-001]
+2026-12-23T05:44:17.321Z desk               item.checkpoint [b02]
+2026-12-23T05:49:17.355Z desk               desk.heartbeat
+2026-12-23T05:59:17.484Z desk               desk.heartbeat
+2026-12-23T06:09:17.627Z desk               desk.heartbeat
+2026-12-23T06:19:17.739Z desk               desk.heartbeat
+2026-12-23T06:28:17.935Z desk               item.started [b03]
+2026-12-23T06:28:18.125Z logs(sim)          logs.burst [b03]
+2026-12-23T06:28:18.129Z watcher            logs.scanned [b03]
+2026-12-23T06:28:18.130Z watcher            incident.opened [INC-002]
+2026-12-23T06:28:18.132Z omega:analyst      omega.request [INC-002]
+2026-12-23T06:28:29.238Z omega:analyst      omega.result [INC-002]
+2026-12-23T06:28:29.247Z watcher            incident.note_written [INC-002]
+2026-12-23T06:28:29.262Z desk               item.checkpoint [b03]
+2026-12-23T06:29:29.270Z desk               desk.heartbeat
+2026-12-23T06:39:29.441Z desk               desk.heartbeat
+2026-12-23T06:49:29.611Z desk               desk.heartbeat
+2026-12-23T06:59:29.756Z desk               desk.heartbeat
+2026-12-23T07:09:29.890Z desk               desk.heartbeat
+2026-12-23T07:12:29.981Z desk               item.started [b04]
+2026-12-23T07:12:30.131Z logs(sim)          logs.burst [b04]
+2026-12-23T07:12:30.181Z watcher            logs.scanned [b04]
+2026-12-23T07:12:30.197Z desk               item.checkpoint [b04]
+2026-12-23T07:19:30.251Z desk               desk.heartbeat
+2026-12-23T07:29:30.341Z desk               desk.heartbeat
+2026-12-23T07:39:30.470Z desk               desk.heartbeat
+2026-12-23T07:47:30.552Z desk               item.started [b05]
+2026-12-23T07:47:30.701Z logs(sim)          logs.burst [b05]
+2026-12-23T07:47:30.707Z watcher            logs.scanned [b05]
+2026-12-23T07:47:30.708Z watcher            incident.opened [INC-003]
+2026-12-23T07:47:30.711Z omega:analyst      omega.request [INC-003]
+2026-12-23T07:47:34.399Z omega:analyst      omega.result [INC-003]
+2026-12-23T07:47:34.744Z desk               repro.ran [INC-003]
+2026-12-23T07:47:34.898Z desk               git.branch_created [INC-003]
+2026-12-23T07:47:34.900Z tirion             tirion.request [INC-003]
+2026-12-23T07:48:21.289Z tirion             tirion.result [INC-003]
+2026-12-23T07:48:22.108Z desk               fix.verified [INC-003]
+2026-12-23T07:48:22.407Z desk               git.commit [INC-003]
+2026-12-23T07:48:22.409Z sonar              sonar.skipped [INC-003]
+2026-12-23T07:48:22.410Z desk               approval.queued [INC-003]
+2026-12-23T07:48:22.612Z watcher            incident.note_written [INC-003]
+2026-12-23T07:48:22.624Z desk               item.checkpoint [b05]
+2026-12-23T07:50:22.635Z desk               desk.heartbeat
+2026-12-23T08:00:22.741Z desk               desk.heartbeat
+2026-12-23T08:10:22.823Z desk               desk.heartbeat
+2026-12-23T08:20:22.912Z desk               desk.heartbeat
+2026-12-23T08:30:23.010Z desk               desk.heartbeat
+2026-12-23T08:38:23.181Z desk               item.started [b06]
+2026-12-23T08:38:23.311Z logs(sim)          logs.burst [b06]
+2026-12-23T08:38:23.314Z watcher            logs.scanned [b06]
+2026-12-23T08:38:23.317Z watcher            incident.recurred [INC-001]
+2026-12-23T08:38:23.328Z desk               item.checkpoint [b06]
+2026-12-23T08:40:23.337Z desk               desk.heartbeat
+2026-12-23T08:50:23.432Z desk               desk.heartbeat
+2026-12-23T09:00:23.520Z desk               desk.heartbeat
+2026-12-23T09:10:23.625Z desk               desk.heartbeat
+2026-12-23T09:20:23.723Z desk               desk.heartbeat
+2026-12-23T09:28:23.813Z desk               item.started [b07]
+2026-12-23T09:28:23.981Z logs(sim)          logs.burst [b07]
+2026-12-23T09:28:23.985Z watcher            logs.scanned [b07]
+2026-12-23T09:28:23.991Z watcher            incident.recurred [INC-002]
+2026-12-23T09:28:24.004Z desk               item.checkpoint [b07]
+2026-12-23T09:30:24.026Z desk               desk.heartbeat
+2026-12-23T09:40:24.130Z desk               desk.heartbeat
+2026-12-23T09:50:24.223Z desk               desk.heartbeat
+2026-12-23T10:00:24.301Z desk               desk.heartbeat
+2026-12-23T10:10:24.389Z desk               desk.heartbeat
+2026-12-23T10:18:24.454Z desk               item.started [b08]
+2026-12-23T10:18:24.577Z logs(sim)          logs.burst [b08]
+2026-12-23T10:18:24.581Z watcher            logs.scanned [b08]
+2026-12-23T10:18:24.591Z desk               item.checkpoint [b08]
+2026-12-23T10:20:24.603Z desk               desk.heartbeat

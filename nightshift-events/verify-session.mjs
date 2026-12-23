@@ -23,7 +23,9 @@ function runDir(desk) {
 
 console.log(`Session ${stamp} (${meta.minutes}-minute window)\n`);
 let allOk = true;
-const files = DESKS.map((d) => [d, runDir(d) && path.join(runDir(d), "audit.jsonl")]);
+// Prefer the live run folder; in a fresh clone (or another machine) fall back to
+// the copy the collector kept in the session folder.
+const files = DESKS.map((d) => [d, runDir(d) ? path.join(runDir(d), "audit.jsonl") : path.join(session, d, "audit.jsonl")]);
 files.push(["supervisor", path.join(session, "supervisor", "audit.jsonl")]);
 for (const [desk, f] of files) {
   if (!f || !fs.existsSync(f)) { console.log(`${desk.padEnd(28)} ${c.d("no audit log yet")}`); continue; }

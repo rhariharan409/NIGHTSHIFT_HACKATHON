@@ -1,0 +1,6 @@
+2026-12-23T05:17:24.960Z desk               desk.start
+2026-12-23T05:17:26.064Z desk               desk.sandbox_ready
+2026-12-23T05:17:26.095Z desk               item.started [b01]
+2026-12-23T05:17:26.258Z logs(sim)          logs.burst [b01]
+2026-12-23T05:17:26.261Z watcher            logs.scanned [b01]
+2026-12-23T05:17:26.281Z desk               item.checkpoint [b01]
