@@ -1,0 +1,328 @@
+{
+  "desk": "issue-triage-desk",
+  "runId": "20261223-051724-s20261223104723",
+  "startedAt": "2026-12-23T05:17:24.234Z",
+  "issues": {
+    "101": {
+      "number": 101,
+      "title": "Prices like $19.90 show as $19.9",
+      "body": "formatPrice(1990) returns \"$19.9\" instead of \"$19.90\". Any price ending in a zero cent digit loses it. Also formatPrice(500) gives \"$5\" instead of \"$5.00\".",
+      "receivedAt": "2026-12-23T05:18:25.664Z",
+      "labels": [
+        "bug",
+        "area:format",
+        "good-first-issue",
+        "reproduced",
+        "fix-drafted"
+      ],
+      "status": "fix_verified",
+      "type": "bug",
+      "area": "format",
+      "severity": "low",
+      "simple": true,
+      "repro": "reproduced",
+      "fix": {
+        "branch": "fix/issue-101",
+        "status": "verified",
+        "tirion_session": "sess_423021db5aa44b93",
+        "model": "gemini-3.5-flash-lite",
+        "cost_usd": 0.013177,
+        "summary": "I updated `formatPrice` in `src/format.js` to use `dollars.toFixed(2)` instead of `dollars.toString()`, ensuring that prices ending in zero cent digits always retain two decimal places. I also added a regression test covering these formatting cases, and confirmed both the reproduction script and full test suite pass successfully.",
+        "verified": true,
+        "commit": "8431195f225fcb807f3ae7f53fc65dd687ad9024",
+        "sonar": {
+          "status": "skipped"
+        }
+      },
+      "finishedAt": "2026-12-23T05:19:19.644Z"
+    },
+    "102": {
+      "number": 102,
+      "title": "Removing an item from the cart removes the wrong item",
+      "body": "Cart with items a, b, c. Calling removeItem('a') leaves a and c in the cart; b disappears instead. Looks like it removes the item after the one I asked for.",
+      "receivedAt": "2026-12-23T05:20:19.731Z",
+      "labels": [
+        "bug",
+        "area:cart",
+        "good-first-issue",
+        "reproduced",
+        "fix-drafted"
+      ],
+      "status": "fix_verified",
+      "type": "bug",
+      "area": "cart",
+      "severity": "medium",
+      "simple": true,
+      "repro": "reproduced",
+      "fix": {
+        "branch": "fix/issue-102",
+        "status": "verified",
+        "tirion_session": "sess_4832d0a6b143691e",
+        "model": "gemini-3.5-flash-lite",
+        "cost_usd": 0.012658,
+        "summary": "I fixed `removeItem` in `src/cart.js` by splicing out the matched index directly (`index`) instead of `index + 1`. This ensures removing an item removes the exact item requested rather than the one after it.",
+        "verified": true,
+        "commit": "86046ed3fe96fe3103a6297f8499f2226a178b49",
+        "sonar": {
+          "status": "skipped"
+        }
+      },
+      "finishedAt": "2026-12-23T05:21:14.939Z"
+    },
+    "103": {
+      "number": 103,
+      "title": "Feature: support coupon codes",
+      "body": "It would be great to apply a coupon code string like SAVE10 to a cart and have the discount applied automatically. Could we add a coupons module?",
+      "receivedAt": "2026-12-23T05:38:15.240Z",
+      "labels": [
+        "enhancement",
+        "area:discount",
+        "complex"
+      ],
+      "status": "labeled",
+      "type": "feature",
+      "area": "discount",
+      "severity": "medium",
+      "simple": false,
+      "finishedAt": "2026-12-23T05:38:19.873Z"
+    },
+    "104": {
+      "number": 104,
+      "title": "Cart total ignores quantity",
+      "body": "addItem('pen', 250, 4) then total() returns 250. It should be 1000 since I added 4 pens.",
+      "receivedAt": "2026-12-23T05:58:20.171Z",
+      "labels": [
+        "bug",
+        "area:cart",
+        "good-first-issue",
+        "reproduced",
+        "fix-drafted"
+      ],
+      "status": "fix_verified",
+      "type": "bug",
+      "area": "cart",
+      "severity": "medium",
+      "simple": true,
+      "repro": "reproduced",
+      "fix": {
+        "branch": "fix/issue-104",
+        "status": "verified",
+        "tirion_session": "sess_140b92104ff67431",
+        "model": "gemini-3.5-flash-lite",
+        "cost_usd": 0.011426,
+        "summary": "I updated `Cart.total()` in `src/cart.js` to multiply each item's price by its quantity (`i.price * i.qty`) instead of summing only `i.price`. I also added a regression test in `test/issue-104.test.js` to ensure the cart total correctly accounts for item quantities.",
+        "verified": true,
+        "commit": "ca179ee568f7933d0dbe0cd9cf7e63867afa035e",
+        "sonar": {
+          "status": "skipped"
+        }
+      },
+      "finishedAt": "2026-12-23T05:59:16.698Z"
+    },
+    "105": {
+      "number": 105,
+      "title": "Price formatting drops trailing zero",
+      "body": "When an amount is a round number of dimes the formatted string is missing the last digit, e.g. 1250 cents shows as $12.5. Expected two decimals always.",
+      "receivedAt": "2026-12-23T06:23:17.109Z",
+      "labels": [
+        "needs-triage"
+      ],
+      "status": "label_failed",
+      "finishedAt": "2026-12-23T06:23:56.921Z"
+    },
+    "106": {
+      "number": 106,
+      "title": "How do I run the tests?",
+      "body": "New contributor here. What command runs the test suite? Do I need to install anything first?",
+      "receivedAt": "2026-12-23T06:47:57.267Z",
+      "labels": [
+        "question",
+        "documentation"
+      ],
+      "status": "labeled",
+      "type": "question",
+      "area": "docs",
+      "severity": "low",
+      "simple": false,
+      "finishedAt": "2026-12-23T06:48:02.777Z"
+    },
+    "107": {
+      "number": 107,
+      "title": "Discount over 100% makes the total negative",
+      "body": "applyPercent(1000, 150) returns -500. A discount should never push the total below zero; anything above 100 should be treated as 100.",
+      "receivedAt": "2026-12-23T07:13:03.172Z",
+      "labels": [
+        "needs-triage"
+      ],
+      "status": "label_failed",
+      "finishedAt": "2026-12-23T07:13:41.477Z"
+    },
+    "108": {
+      "number": 108,
+      "title": "applyFixed returns negative totals",
+      "body": "I think applyFixed(500, 800) goes negative. It should stop at zero.",
+      "receivedAt": "2026-12-23T07:37:41.709Z",
+      "labels": [
+        "bug",
+        "area:discount",
+        "good-first-issue",
+        "cannot-reproduce"
+      ],
+      "status": "not_reproduced",
+      "type": "bug",
+      "area": "discount",
+      "severity": "low",
+      "simple": true,
+      "repro": "not_reproduced",
+      "finishedAt": "2026-12-23T07:37:54.558Z"
+    },
+    "109": {
+      "number": 109,
+      "title": "Inventory lets me reserve more than in stock when qty comes from a form",
+      "body": "With stock {x: 5}, reserve('x', '10') returns true and stock becomes -5. The quantity comes from an HTML input so it is a string. Numeric 10 is correctly refused.",
+      "receivedAt": "2026-12-23T08:02:54.816Z",
+      "labels": [
+        "bug",
+        "area:inventory",
+        "good-first-issue",
+        "cannot-reproduce"
+      ],
+      "status": "not_reproduced",
+      "type": "bug",
+      "area": "inventory",
+      "severity": "medium",
+      "simple": true,
+      "repro": "not_reproduced",
+      "finishedAt": "2026-12-23T08:03:14.133Z"
+    },
+    "110": {
+      "number": 110,
+      "title": "Wrong product deleted when I remove from cart",
+      "body": "Steps: add three products, remove the first one. The second product is gone and the first is still there.",
+      "receivedAt": "2026-12-23T08:28:14.395Z",
+      "labels": [
+        "bug",
+        "area:cart",
+        "good-first-issue",
+        "duplicate"
+      ],
+      "status": "duplicate",
+      "type": "bug",
+      "area": "cart",
+      "severity": "medium",
+      "simple": true,
+      "duplicate_of": 102,
+      "finishedAt": "2026-12-23T08:28:21.388Z"
+    },
+    "111": {
+      "number": 111,
+      "title": "Typo in README: 'dependancies'",
+      "body": "Small thing, the README should say there are no dependencies. Please double check the spelling across docs.",
+      "receivedAt": "2026-12-23T08:53:21.603Z",
+      "labels": [
+        "documentation",
+        "good-first-issue"
+      ],
+      "status": "labeled",
+      "type": "docs",
+      "area": "docs",
+      "severity": "low",
+      "simple": true,
+      "finishedAt": "2026-12-23T08:53:37.922Z"
+    },
+    "112": {
+      "number": 112,
+      "title": "Support multiple currencies with locale-aware rounding",
+      "body": "We sell in JPY (no minor unit), BHD (three decimals) and EUR. Prices, discounts and totals need locale-aware formatting and rounding rules per currency, including banker's rounding for some markets. This touches format, discount and cart.",
+      "receivedAt": "2026-12-23T09:17:38.168Z",
+      "labels": [
+        "enhancement",
+        "area:format",
+        "area:discount",
+        "area:cart",
+        "complex"
+      ],
+      "status": "labeled",
+      "type": "feature",
+      "area": "multiple",
+      "severity": "high",
+      "simple": false,
+      "finishedAt": "2026-12-23T09:17:46.348Z"
+    },
+    "113": {
+      "number": 113,
+      "title": "Removing a missing item crashes",
+      "body": "Calling removeItem('nope') on a cart that does not contain it should do nothing. Please confirm it is safe.",
+      "receivedAt": "2026-12-23T09:42:46.562Z",
+      "labels": [
+        "bug",
+        "area:cart",
+        "good-first-issue",
+        "cannot-reproduce"
+      ],
+      "status": "not_reproduced",
+      "type": "bug",
+      "area": "cart",
+      "severity": "medium",
+      "simple": true,
+      "repro": "not_reproduced",
+      "finishedAt": "2026-12-23T09:43:06.484Z"
+    },
+    "114": {
+      "number": 114,
+      "title": "Total is wrong for multiple units",
+      "body": "If I add the same product with qty 3 the cart total only counts one unit. Example: addItem('mug', 800, 3) gives total 800, expected 2400.",
+      "receivedAt": "2026-12-23T10:08:06.746Z",
+      "labels": [
+        "bug",
+        "area:cart",
+        "good-first-issue",
+        "duplicate"
+      ],
+      "status": "duplicate",
+      "type": "bug",
+      "area": "cart",
+      "severity": "medium",
+      "simple": true,
+      "duplicate_of": 104,
+      "finishedAt": "2026-12-23T10:08:11.941Z"
+    }
+  },
+  "fixesUsed": 3,
+  "costUsdMicros": 37261,
+  "loop": {
+    "startedMs": 1798003046082,
+    "deadlineMs": 1798024646082,
+    "scale": 1,
+    "durationMin": 360,
+    "done": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114
+    ],
+    "current": null,
+    "resumes": [
+      {
+        "at": "2026-12-23T05:18:25.024Z",
+        "interrupted": 101,
+        "done": 0
+      },
+      {
+        "at": "2026-12-23T10:22:50.488Z",
+        "interrupted": null,
+        "done": 14
+      }
+    ]
+  }
+}

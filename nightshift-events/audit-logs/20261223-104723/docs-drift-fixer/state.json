@@ -1,0 +1,149 @@
+{
+  "desk": "docs-drift-fixer",
+  "runId": "20261223-051724-s20261223104723",
+  "startedAt": "2026-12-23T05:17:24.239Z",
+  "merges": {
+    "PR-11": {
+      "id": "PR-11",
+      "title": "Rename slugify to toSlug",
+      "status": "docs_fixed",
+      "mergeCommit": "80b84f97f51df7a2f379c79b5f9c70e39233aeb9",
+      "findings": [
+        {
+          "file": "README.md",
+          "section": "main",
+          "problem": "Imports removed function slugify instead of new export toSlug.",
+          "fix": "Replace slugify with toSlug in README imports and example."
+        },
+        {
+          "file": "docs/API.md",
+          "section": "slugify",
+          "problem": "Section documents renamed function slugify instead of toSlug.",
+          "fix": "Rename section and function reference to toSlug."
+        }
+      ],
+      "summary": "slugify was renamed to toSlug in the source code, but README and API docs still reference the old name.",
+      "cost_usd": 0.010108,
+      "tirion_session": "sess_eb874055dba7c780",
+      "commit": "12a7d1a1adc8160298ec579e1b25b36b080a2d73",
+      "branch": "docs/after-PR-11",
+      "finishedAt": "2026-12-23T05:18:10.614Z"
+    },
+    "PR-12": {
+      "id": "PR-12",
+      "title": "round() now defaults to whole numbers",
+      "status": "docs_fixed",
+      "mergeCommit": "0d4417be3214af409ee75353756418712d8a790a",
+      "findings": [
+        {
+          "file": "README.md",
+          "section": "Usage",
+          "problem": "Example `round(sum([0.1, 0.2]))` expects 0.3, but default digits is now 0, returning 0.",
+          "fix": "Change the example to `round(sum([0.1, 0.2]), 1)` or adjust expected output."
+        },
+        {
+          "file": "docs/API.md",
+          "section": "round",
+          "problem": "Describes `digits = 2` and states it keeps two decimals by default, but code defaults to 0.",
+          "fix": "Update signature to `round(value, digits = 0)` and state it defaults to whole numbers."
+        },
+        {
+          "file": "docs/API.md",
+          "section": "round",
+          "problem": "Example `round(3.14159)` expects `3.14`, but default digits is now 0, returning `3`.",
+          "fix": "Update example to `round(3.14159, 2) // => 3.14` or change expectation to `3`."
+        }
+      ],
+      "summary": "Documentation describes round() defaulting to 2 decimal digits instead of the new default of 0, causing outdated prose and incorrect examples in both README and API docs.",
+      "cost_usd": 0.008439,
+      "tirion_session": "sess_2cc24621a8d6f7b6",
+      "commit": "995d6dc68918ffb5deb6173ef380d5c36193bba3",
+      "branch": "docs/after-PR-12",
+      "finishedAt": "2026-12-23T06:19:22.050Z"
+    },
+    "PR-13": {
+      "id": "PR-13",
+      "title": "Refactor mean() internals (no API change)",
+      "status": "in_sync",
+      "mergeCommit": "7ef14dcfb0026af0eb1b54163e3dae201feeee58",
+      "findings": [],
+      "summary": "The PR was an internal refactor of mean() with no API changes or behavioural differences. The docs match the current source completely.",
+      "finishedAt": "2026-12-23T07:18:26.822Z"
+    },
+    "PR-14": {
+      "id": "PR-14",
+      "title": "Add clamp(value, min, max)",
+      "status": "docs_fixed",
+      "mergeCommit": "13e14eb5b799cef28ed90b8a4168cf335730b327",
+      "findings": [
+        {
+          "file": "docs/API.md",
+          "section": "clamp",
+          "problem": "New export clamp(value, min, max) is missing from the API documentation.",
+          "fix": "Add a section for clamp(value, min, max) with description and code example."
+        }
+      ],
+      "summary": "Documentation is missing the newly added clamp function.",
+      "cost_usd": 0.011641,
+      "tirion_session": "sess_27f60b8a40e3db52",
+      "commit": "9cc16e117a55d56cb983a3ac75c7136de7fb9433",
+      "branch": "docs/after-PR-14",
+      "finishedAt": "2026-12-23T08:18:50.086Z"
+    },
+    "PR-15": {
+      "id": "PR-15",
+      "title": "Replace sum() with total()",
+      "status": "docs_fixed",
+      "mergeCommit": "b40b5c1de99a4f2c41ec38c043606c1c0ad145ae",
+      "findings": [
+        {
+          "file": "README.md",
+          "section": "Root",
+          "problem": "Example imports and uses sum() which was replaced by total().",
+          "fix": "Import and use total() instead of sum() in the README example."
+        },
+        {
+          "file": "docs/API.md",
+          "section": "sum",
+          "problem": "Documentation still references removed function sum().",
+          "fix": "Replace the sum section with total(list) documenting the new total function."
+        }
+      ],
+      "summary": "Function sum was replaced by total. Documentation in README and docs/API.md still references sum instead of total.",
+      "cost_usd": 0.010597,
+      "tirion_session": "sess_9731b7d084976b3a",
+      "commit": "c0c38a9363a3dc37f9fd969a5a3fc68882d4fbfe",
+      "branch": "docs/after-PR-15",
+      "finishedAt": "2026-12-23T09:18:37.610Z"
+    }
+  },
+  "fixesUsed": 4,
+  "costUsdMicros": 40785,
+  "mainHead": "4856f8ad5fdb1bf4b670d75378c219d8aab93286",
+  "loop": {
+    "startedMs": 1798003046231,
+    "deadlineMs": 1798024646231,
+    "scale": 1,
+    "durationMin": 360,
+    "done": [
+      "PR-11",
+      "PR-12",
+      "PR-13",
+      "PR-14",
+      "PR-15"
+    ],
+    "current": null,
+    "resumes": [
+      {
+        "at": "2026-12-23T05:18:25.232Z",
+        "interrupted": null,
+        "done": 1
+      },
+      {
+        "at": "2026-12-23T10:22:50.621Z",
+        "interrupted": null,
+        "done": 5
+      }
+    ]
+  }
+}

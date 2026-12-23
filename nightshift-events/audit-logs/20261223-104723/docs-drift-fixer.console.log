@@ -1,0 +1,16 @@
+2026-12-23T05:17:24.986Z desk               desk.start
+2026-12-23T05:17:26.220Z desk               desk.sandbox_ready
+2026-12-23T05:17:26.240Z desk               item.started [PR-11]
+2026-12-23T05:17:27.320Z git(sim)           git.merged [PR-11]
+2026-12-23T05:17:27.473Z desk               docs.checked [PR-11]
+2026-12-23T05:17:27.479Z omega:docs-auditor omega.request [PR-11]
+2026-12-23T05:17:30.405Z omega:docs-auditor omega.result [PR-11]
+2026-12-23T05:17:30.457Z desk               docs.drift_found [PR-11]
+2026-12-23T05:17:30.581Z desk               git.branch_created [PR-11]
+2026-12-23T05:17:30.630Z tirion             tirion.request [PR-11]
+2026-12-23T05:18:09.260Z tirion             tirion.result [PR-11]
+2026-12-23T05:18:09.948Z desk               docs.verified [PR-11]
+2026-12-23T05:18:10.188Z desk               git.commit [PR-11]
+2026-12-23T05:18:10.613Z desk               docs.fix_merged [PR-11]
+2026-12-23T05:18:10.697Z desk               merge.done [PR-11]
+2026-12-23T05:18:10.753Z desk               item.checkpoint [PR-11]

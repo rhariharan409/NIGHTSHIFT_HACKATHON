@@ -1,0 +1,198 @@
+{
+  "desk": "overnight-incident-watcher",
+  "runId": "20261223-051724-s20261223104723",
+  "startedAt": "2026-12-23T05:17:24.239Z",
+  "logOffset": 38342,
+  "logLines": 217,
+  "errorLines": 17,
+  "incidents": {
+    "TypeError: Cannot read properties of undefined (reading 'street') @ ./src/shipping.js": {
+      "id": "INC-001",
+      "signature": "TypeError: Cannot read properties of undefined (reading 'street') @ ./src/shipping.js",
+      "count": 6,
+      "firstSeen": "2026-12-23T05:43:25.517Z",
+      "lastSeen": "2026-12-23T08:38:23.293Z",
+      "sample": {
+        "ts": "2026-12-23T05:43:25.517Z",
+        "service": "orderapi",
+        "request_id": "b02-005",
+        "route": "/ship",
+        "level": "ERROR",
+        "status": 500,
+        "msg": "unhandled error",
+        "payload": {
+          "route": "/ship",
+          "order": {
+            "id": "m1",
+            "customer": {
+              "name": "Meena"
+            }
+          }
+        },
+        "error": {
+          "name": "TypeError",
+          "message": "Cannot read properties of undefined (reading 'street')",
+          "stack": "TypeError: Cannot read properties of undefined (reading 'street')\n    at shippingLabel (./src/shipping.js:12:39)\n    at handle (./src/server.js:10:21)\n    at E:/Nightshift_hackathon/overnight-incident-watcher/logsim.mjs:38:15"
+        }
+      },
+      "status": "fix_verified",
+      "action": "Reproduced; Tirion drafted a fix that passes the reproduction and the tests. Waiting for your approval.",
+      "analysis": {
+        "title": "TypeError reading address street in shippingLabel",
+        "what_happened": "Four requests to /ship failed with a 500 error because shippingLabel attempted to access properties on an undefined customer address.",
+        "impact": "Mobile app orders without an address caused internal server errors on the /ship endpoint instead of returning a 409 status as intended.",
+        "likely_cause": "The shippingLabel function does not check if order.customer.address is present before accessing its properties.",
+        "suspect_file": "./src/shipping.js",
+        "severity": "medium",
+        "code_fixable": true,
+        "next_steps": [
+          "Update shippingLabel in src/shipping.js to return null when order.customer.address is missing or falsy.",
+          "Verify the fix with the reproduction test script."
+        ],
+        "repro_script": "import assert from 'node:assert/strict';\nimport { shippingLabel } from '../src/shipping.js';\n\nconst orderWithoutAddress = {\n  id: 'm1',\n  customer: {\n    name: 'Meena'\n  }\n};\n\nconst result = shippingLabel(orderWithoutAddress);\nassert.equal(result, null);"
+      },
+      "fix": {
+        "branch": "incident/INC-001",
+        "status": "verified",
+        "tirion_session": "sess_bedc70d0e3fb86c7",
+        "model": "gemini-3.5-flash-lite",
+        "cost_usd": 0.012801,
+        "summary": "I have resolved the INC-001 production incident where `shippingLabel` threw a `TypeError` when `order.customer.address` was missing. \n\n1. **Fix**: Updated `shippingLabel` in `src/shipping.js` to check if `order.customer.address` is present, returning `null` as documented when absent.\n2. **Tests**: Added a regression test in `test/shipping.test.js` and verified that both `node --test` and the reproduction script (`node .repro/INC-001.mjs`) pass successfully.",
+        "verified": true,
+        "commit": "b8e4f0775e327f603483f6f7ebeb9be639f19f8a",
+        "sonar": {
+          "status": "skipped"
+        }
+      }
+    },
+    "GatewayTimeout: payment gateway timed out after N ms @ ./src/payments.js": {
+      "id": "INC-002",
+      "signature": "GatewayTimeout: payment gateway timed out after N ms @ ./src/payments.js",
+      "count": 8,
+      "firstSeen": "2026-12-23T06:28:18.105Z",
+      "lastSeen": "2026-12-23T09:28:23.962Z",
+      "sample": {
+        "ts": "2026-12-23T06:28:18.105Z",
+        "service": "orderapi",
+        "request_id": "b03-006",
+        "route": "/pay",
+        "level": "ERROR",
+        "status": 500,
+        "msg": "unhandled error",
+        "payload": {
+          "route": "/pay",
+          "orderId": "p2",
+          "amount": 2500
+        },
+        "error": {
+          "name": "GatewayTimeout",
+          "message": "payment gateway timed out after 3000 ms",
+          "stack": "GatewayTimeout: payment gateway timed out after 3000 ms\n    at charge (./src/payments.js:12:34)\n    at handle (./src/server.js:19:35)\n    at E:/Nightshift_hackathon/overnight-incident-watcher/logsim.mjs:38:15"
+        }
+      },
+      "status": "needs_human",
+      "action": "Not a code fix in this repository: left for a human, see next steps.",
+      "analysis": {
+        "title": "Payment Gateway Timeouts",
+        "what_happened": "Six requests to the /pay route resulted in GatewayTimeout errors because the external payment gateway timed out after 3000 ms.",
+        "impact": "Payment processing failed for 6 customer orders, returning 500 internal server error responses.",
+        "likely_cause": "An outage or latency spike in the external payment gateway service.",
+        "suspect_file": null,
+        "severity": "medium",
+        "code_fixable": false,
+        "next_steps": [
+          "Check the external payment gateway's status page and API health.",
+          "Verify network connectivity between the orderapi service and the payment provider.",
+          "Consider implementing retry logic or circuit breakers if timeouts persist intermittently."
+        ],
+        "repro_script": null
+      }
+    },
+    "Error: average unit price is not a number: NaN @ ./src/server.js": {
+      "id": "INC-003",
+      "signature": "Error: average unit price is not a number: NaN @ ./src/server.js",
+      "count": 3,
+      "firstSeen": "2026-12-23T07:47:30.680Z",
+      "lastSeen": "2026-12-23T07:47:30.680Z",
+      "sample": {
+        "ts": "2026-12-23T07:47:30.680Z",
+        "service": "orderapi",
+        "request_id": "b05-008",
+        "route": "/price",
+        "level": "ERROR",
+        "status": 500,
+        "msg": "unhandled error",
+        "payload": {
+          "route": "/price",
+          "items": []
+        },
+        "error": {
+          "name": "Error",
+          "message": "average unit price is not a number: NaN",
+          "stack": "Error: average unit price is not a number: NaN\n    at handle (./src/server.js:15:40)\n    at E:/Nightshift_hackathon/overnight-incident-watcher/logsim.mjs:38:15"
+        }
+      },
+      "status": "fix_verified",
+      "action": "Reproduced; Tirion drafted a fix that passes the reproduction and the tests. Waiting for your approval.",
+      "analysis": {
+        "title": "Unhandled NaN in average unit price for empty items",
+        "what_happened": "Requests to the /price route with empty items arrays resulted in a 500 error because averageUnitPrice returned NaN when dividing by zero units.",
+        "impact": "Three requests failed with unhandled 500 internal server errors.",
+        "likely_cause": "The averageUnitPrice function does not handle empty item lists, causing division by zero (0 / 0 resulting in NaN) despite documentation stating empty items should average 0.",
+        "suspect_file": "src/pricing.js",
+        "severity": "medium",
+        "code_fixable": true,
+        "next_steps": [
+          "Update averageUnitPrice in src/pricing.js to explicitly return 0 if total units are 0.",
+          "Verify the fix with the reproduction test."
+        ],
+        "repro_script": "import assert from 'node:assert/strict';\nimport { handle } from '../src/server.js';\n\nconst res = handle({ route: '/price', items: [] });\nassert.equal(res.status, 200);\nassert.equal(res.body.averageUnitPrice, 0);"
+      },
+      "fix": {
+        "branch": "incident/INC-003",
+        "status": "verified",
+        "tirion_session": "sess_17226edb75a958f0",
+        "model": "gemini-3.5-flash-lite",
+        "cost_usd": 0.012976,
+        "summary": "The `averageUnitPrice` function in `src/pricing.js` now correctly returns 0 when the items list is empty or total units are zero, preventing division by zero (`NaN`). Both the reproduction script `.repro/INC-003.mjs` and the test suite pass successfully.",
+        "verified": true,
+        "commit": "57a13a14af0646eaa4a94d5edcd867214c709957",
+        "sonar": {
+          "status": "skipped"
+        }
+      }
+    }
+  },
+  "fixesUsed": 2,
+  "costUsdMicros": 25777,
+  "lastBurstDone": "b08",
+  "loop": {
+    "startedMs": 1798003046079,
+    "deadlineMs": 1798024646079,
+    "scale": 1,
+    "durationMin": 360,
+    "done": [
+      "b01",
+      "b02",
+      "b03",
+      "b04",
+      "b05",
+      "b06",
+      "b07",
+      "b08"
+    ],
+    "current": null,
+    "resumes": [
+      {
+        "at": "2026-12-23T05:18:25.028Z",
+        "interrupted": null,
+        "done": 1
+      },
+      {
+        "at": "2026-12-23T10:22:50.498Z",
+        "interrupted": null,
+        "done": 8
+      }
+    ]
+  }
+}

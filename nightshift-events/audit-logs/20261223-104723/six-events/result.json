@@ -1,0 +1,13 @@
+{
+  "desk": "six-events",
+  "runId": "demo-s20261223104723-all-tirion",
+  "ok": true,
+  "sources": {
+    "alerts": true,
+    "drift": true,
+    "prs": true,
+    "techdebt": true,
+    "deps": true,
+    "flaky": true
+  }
+}
