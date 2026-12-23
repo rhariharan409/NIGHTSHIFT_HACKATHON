@@ -58,7 +58,7 @@ function noteMarkdown(inc) {
     `**Likely cause.** ${a.likely_cause ?? "-"}`, ``,
     `**Next steps.**`, ...(a.next_steps ?? []).map((s) => `- ${s}`), ``,
     `**Overnight action.** ${inc.action}`,
-    inc.fix ? `\nDraft fix: branch \`${inc.fix.branch}\` (${inc.fix.status}), Tirion session ${inc.fix.tirion_session ?? "-"}, Sonar: ${inc.fix.sonar?.status ?? "-"}. Approve or reject it with \`approve.ps1\`.` : "",
+    inc.fix ? `\nDraft fix: branch \`${inc.fix.branch}\` (${inc.fix.status}), Tirion session ${inc.fix.tirion_session ?? "-"}, Sonar: ${inc.fix.sonar?.status ?? "-"}.` : "",
     ``, `Sample log line:`, "```json", JSON.stringify(inc.sample, null, 2), "```", ``,
   ].join("\n");
 }
@@ -110,9 +110,11 @@ async function draftFix(inc, pristine, dir, deadline) {
     fix.status = fix.verified ? "verified" : "unverified";
     audit("desk", "git.commit", { branch, commit: fix.commit, verified: fix.verified }, ref);
     fix.sonar = await core.sonarScan({ sonar, audit, cwd: SANDBOX, ref, artifactsDir: dir, version: `${runId}-${inc.id}` });
-    approvals.push({ incident: inc.id, title: inc.analysis.title, branch, commit: fix.commit, verified: fix.verified, sonar: fix.sonar?.status ?? "-",
-      note: path.join(NOTES, `${inc.id}.md`), patch: path.join(dir, "fix.patch"), summary: fix.summary, status: "pending" });
-    audit("desk", "approval.queued", { branch, commit: fix.commit, verified: fix.verified }, ref);
+    if (fix.verified) {
+      approvals.push({ incident: inc.id, title: inc.analysis.title, branch, commit: fix.commit, verified: fix.verified, sonar: fix.sonar?.status ?? "-",
+        note: path.join(NOTES, `${inc.id}.md`), patch: path.join(dir, "fix.patch"), summary: fix.summary, status: "pending" });
+    }
+    audit("desk", fix.verified ? "approval.queued" : "approval.blocked_by_verification", { branch, commit: fix.commit, verified: fix.verified }, ref);
   } else {
     fix.status = result ? "no_changes" : "failed";
     audit("desk", "fix.no_changes", { branch, tirion_completed: !!result }, ref);
@@ -152,7 +154,7 @@ async function openIncident(signature, lines, deadline) {
         inc.status = inc.fix ? `fix_${inc.fix.status}` : "fix_deferred";
         inc.action = !inc.fix ? "Reproduced; fix deferred (budget or time)." :
           inc.fix.status === "verified" ? "Reproduced; Tirion drafted a fix that passes the reproduction and the tests. Waiting for your approval." :
-          inc.fix.status === "unverified" ? "Reproduced; Tirion drafted a fix that did NOT pass verification. Review before approving." :
+          inc.fix.status === "unverified" ? "Verification failed. The draft is blocked until it passes verification." :
           "Reproduced; Tirion could not produce a fix.";
       }
     }

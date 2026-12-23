@@ -26,6 +26,10 @@ const who = process.env.USERNAME || "reviewer";
 
 for (const a of pending) {
   console.log(`\n=== ${a.incident}: ${a.title}`);
+  if (a.verified !== true) {
+    console.log("Blocked: this draft needs successful verification before approval.");
+    continue;
+  }
   console.log(`Verified overnight: ${a.verified ? "yes" : "NO"} · Sonar: ${a.sonar} · branch ${a.branch}`);
   if (a.summary) console.log(`Tirion: ${a.summary}`);
   console.log(`Note: ${a.note}\n--- patch ---`);
