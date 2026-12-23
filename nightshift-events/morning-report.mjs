@@ -68,13 +68,15 @@ const autoRestarts = n(sup.recs, "desk.auto_restarted"), keySwitches = n(sup.rec
 const broken = DESKS.filter((k) => d[k].run && !d[k].intact);
 
 const went_wrong = [];
-if (resumes) went_wrong.push(`The night was interrupted ${resumes === 4 ? "once" : `${resumes} desk-times`} (pull-the-plug). Every desk resumed from its checkpoint; only the item that was cut off was redone.`);
+const restarts = [...new Set(all.filter((r) => r.event === "desk.resumed").map((r) => ist(r.ts)))];
+if (resumes) went_wrong.push(`The night was interrupted ${restarts.length === 1 ? "once" : `${restarts.length} times`} (pull-the-plug test${restarts.length === 1 ? "" : "s"}, resumed at ${restarts.join(" and ")} IST). Every desk resumed from its checkpoint, kept its original end time, and redid only an item that was cut off.`);
 if (autoRestarts) went_wrong.push(`The supervisor had to restart a crashed process ${autoRestarts} time(s) on its own.`);
 if (benched.length) went_wrong.push(`Gemini quota ran out on: ${benched.join(", ")}. The desks moved to the next model${keySwitches ? `, and the supervisor switched keys ${keySwitches} time(s)` : ""}.`);
 if (fixesUnverified) went_wrong.push(`${fixesUnverified} Tirion fix(es) did not pass their own tests/repro: kept on a branch, marked UNVERIFIED, not merged.`);
 if (sonarSkipped && !sonarRan) went_wrong.push(`SonarCloud did not check the overnight fixes (${sonarSkipped} scans skipped: no sandbox project/token configured for this run). Each fix was checked by its tests and repro instead. Do not merge anything until it is scanned.`);
 if (sonarBlocked) went_wrong.push(`${sonarBlocked} change(s) were held back because the SonarCloud quality gate failed.`);
-if (omegaFailed) went_wrong.push(`Omega gave up on ${omegaFailed} request(s).`);
+const offlineAt = [...new Set(all.filter((r) => r.event === "omega.gave_up" && all.some((f) => f.event === "omega.attempt_failed" && f.ref === r.ref && /ENOTFOUND/.test(String(f.data?.stderr ?? "")))).map((r) => `${r.ref} at ${ist(r.ts)}`))];
+if (omegaFailed) went_wrong.push(`Omega gave up on ${omegaFailed} request(s)${offlineAt.length ? ` because the internet connection dropped (${offlineAt.join(", ")} IST: Google's API could not be reached after trying all 4 models). The issue was recorded as failed, not guessed` : ""}.`);
 if (S.run && /\/demo-|\\demo-/.test(S.run)) went_wrong.push(`The six-source shift (alerts, drift, PRs, tech debt, deps, flaky) ran on the bundled sample data, not live systems. It reviewed each finding once with Tirion (${reviews} reviews) and reused those reviews in later cycles (${reused} times) instead of paying for the same answer again.`);
 if (broken.length) went_wrong.push(`AUDIT CHAIN BROKEN: ${broken.join(", ")}. Treat those logs as untrusted.`);
 if (!went_wrong.length) went_wrong.push("Nothing worth flagging.");
