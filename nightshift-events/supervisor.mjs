@@ -192,6 +192,10 @@ async function packageSession() {
   const zip = path.join(NS, "audit-logs", `nightshift-audit-${path.basename(session)}.zip`);
   const r = await core.run(process.execPath, [path.join(NS, "export-audit.mjs"), session, zip], { timeoutMs: 300000 });
   audit("supervisor", r.code === 0 ? "session.packaged" : "session.package_failed", { zip, exit_code: r.code, out: core.clip(r.stdout + r.stderr, 600) });
+  // Leave the morning report in Discord too, if a webhook is set up (the URL is never logged).
+  const dc = await core.run(process.execPath, [path.join(NS, "post-discord.mjs"), path.basename(session)], { timeoutMs: 120000 });
+  const sent = dc.code === 0 && /posted/.test(dc.stdout);
+  audit("supervisor", sent ? "morning_report.posted_to_discord" : dc.code === 0 ? "morning_report.discord_not_configured" : "morning_report.discord_failed", { exit_code: dc.code, out: core.clip(dc.stdout.replace(/https:\/\/\S*webhooks\S*/g, "[webhook]") + dc.stderr, 300) });
 }
 
 // ---------- main loop ----------
