@@ -76,7 +76,7 @@ function router() {
     renderArchive();
   } else if (hash.startsWith('/s/')) {
     const id = hash.slice(3);
-    void renderScenario(id);
+    if (isLiveEvent(id)) void renderLiveEvent(id); else void renderScenario(id);
   } else {
     document.getElementById('page').innerHTML = `<div class="panel"><h2>Not Found</h2><p>Page not found.</p></div>`;
   }
