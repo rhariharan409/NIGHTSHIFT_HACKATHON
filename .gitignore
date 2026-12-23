@@ -12,3 +12,9 @@ runs/
 /nightshift-events/audit-logs/*
 !/nightshift-events/audit-logs/20261220-210048/
 /nightshift-events/.gemini-key-rotated
+
+# Night Shift UI and supervisor runtime files
+ui/server.pid
+ui/*.log
+nightshift-events/audit-logs/*.zip
+nightshift-events/.scannerwork/

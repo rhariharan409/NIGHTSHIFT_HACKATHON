@@ -13,13 +13,14 @@ const { readJson, writeText, sha256, nowIso, clip } = core;
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const config = core.deskConfig(path.join(ROOT, "config.json"));
 const args = core.commonArgs(config);
-const { runId, RUN, ARTIFACTS, OMEGA_WORK } = core.createRun(ROOT, args.kind);
+const { runId, RUN, ARTIFACTS, OMEGA_WORK, resumed } = core.createRun(ROOT, args.kind, { resume: args.resume });
 const SANDBOX = path.join(RUN, "tinyshop");
 const git = core.gitIn(SANDBOX);
 const audit = core.createAudit(path.join(RUN, "audit.jsonl"), runId);
-const pool = core.createModelPool(audit);
+const pool = core.createModelPool(audit, path.join(RUN, "model-bench.json"));
 const sonar = core.sonarSettings(config);
-const state = { desk: "issue-triage-desk", runId, startedAt: nowIso(), issues: {}, fixesUsed: 0, costUsdMicros: 0 };
+const state = { desk: "issue-triage-desk", runId, startedAt: nowIso(), issues: {}, fixesUsed: 0, costUsdMicros: 0, loop: {} };
+if (resumed) core.loadState(RUN, state);
 const saveState = () => writeText(path.join(RUN, "state.json"), JSON.stringify(state, null, 2));
 const omega = (role, spec, input, ref) => core.omegaCall({ config, audit, pool, specPath: path.join(ROOT, "omega", spec), input, role, ref, cwd: OMEGA_WORK });
 
@@ -171,16 +172,24 @@ async function main() {
   core.fitFeed(args, feed);
   const omegaVer = await core.run(process.execPath, [config.omega.launcher, "--version"], { timeoutMs: 30000 });
   const tirionVer = await core.run(config.tirion.exe, ["--version"], { timeoutMs: 30000 });
-  audit("desk", "desk.start", { desk: "issue-triage-desk", pid: process.pid, ...args, feed_items: feed.length,
+  audit("desk", "desk.start", { desk: "issue-triage-desk", pid: process.pid, resumed, ...args, feed_items: feed.length,
     omega: omegaVer.stdout.trim(), omega_models: config.omega.models, tirion: tirionVer.stdout.trim(), tirion_models: config.tirion.models,
     sonar: { host: sonar.hostUrl, project: sonar.projectKey || null, token_present: !!sonar.token }, github: "simulated feed, read-only" });
-  const baseline = await core.makeSandbox(path.join(ROOT, "template", "tinyshop"), SANDBOX);
-  audit("desk", "desk.sandbox_ready", { path: SANDBOX, baseline_commit: baseline });
+  const { baseline, reused } = await core.ensureSandbox(path.join(ROOT, "template", "tinyshop"), SANDBOX, resumed);
+  audit("desk", "desk.sandbox_ready", { path: SANDBOX, baseline_commit: baseline, reused });
   saveState(); writeReport();
   await core.feedLoop({ root: ROOT, feed, audit, label: "number", durationMin: args.durationMin, scale: args.scale, maxItems: args.maxItems,
     exitWhenIdle: args.exitWhenIdle, heartbeatMin: args.heartbeatMin, pollSec: args.pollSec, handle: triage,
     heartbeat: () => ({ triaged: Object.keys(state.issues).length, tirion_cost_usd: state.costUsdMicros / 1e6 }),
-    onStop: async () => { saveState(); writeReport(true); } });
+    onStop: async () => { saveState(); writeReport(true); },
+    checkpoint: state.loop, save: saveState,
+    // An issue cut off mid-triage: if it had finished, keep it; otherwise drop its
+    // half-made record and fix branch, put the sandbox back on main, redo it.
+    onInterrupted: async (n) => {
+      if (state.issues[n]?.finishedAt) return { alreadyDone: true };
+      delete state.issues[n];
+      return core.recoverSandbox(git, { branches: [`fix/issue-${n}`], cleanPaths: ["src", "test"] });
+    } });
   const verified = Object.values(state.issues).filter((i) => i.fix?.status === "verified").length;
   audit("desk", "desk.finish", { triaged: Object.keys(state.issues).length, fixes_attempted: state.fixesUsed, verified_fixes: verified, tirion_cost_usd: state.costUsdMicros / 1e6 });
   saveState(); writeReport(true);

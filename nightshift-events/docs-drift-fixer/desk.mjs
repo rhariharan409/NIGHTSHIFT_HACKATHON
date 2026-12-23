@@ -14,12 +14,14 @@ const { readJson, writeText, sha256, nowIso, clip } = core;
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const config = core.deskConfig(path.join(ROOT, "config.json"));
 const args = core.commonArgs(config);
-const { runId, RUN, ARTIFACTS, OMEGA_WORK } = core.createRun(ROOT, args.kind);
+const { runId, RUN, ARTIFACTS, OMEGA_WORK, resumed } = core.createRun(ROOT, args.kind, { resume: args.resume });
 const SANDBOX = path.join(RUN, "mathkit");
 const git = core.gitIn(SANDBOX);
+const sonar = core.sonarSettings(config);
 const audit = core.createAudit(path.join(RUN, "audit.jsonl"), runId);
-const pool = core.createModelPool(audit);
-const state = { desk: "docs-drift-fixer", runId, startedAt: nowIso(), merges: {}, fixesUsed: 0, costUsdMicros: 0 };
+const pool = core.createModelPool(audit, path.join(RUN, "model-bench.json"));
+const state = { desk: "docs-drift-fixer", runId, startedAt: nowIso(), merges: {}, fixesUsed: 0, costUsdMicros: 0, mainHead: null, loop: {} };
+if (resumed) core.loadState(RUN, state);
 const saveState = () => writeText(path.join(RUN, "state.json"), JSON.stringify(state, null, 2));
 const read = (f) => fs.readFileSync(path.join(SANDBOX, f), "utf8");
 const docsBundle = () => ["README.md", "docs/API.md"].map((f) => `--- ${f} ---\n${read(f)}`).join("\n");
@@ -95,10 +97,19 @@ async function onMerge(pr, { deadline }) {
     rec.commit = (await git(["rev-parse", "HEAD"])).stdout.trim();
     audit("desk", "git.commit", { branch, commit: rec.commit, verified }, ref);
   }
+  let gate = { allowed: true, gate: "not_needed" };
+  if (patch && verified) {
+    rec.sonar = await core.sonarScan({ sonar, audit, cwd: SANDBOX, ref, artifactsDir: dir, version: `${runId}-${pr.id}`, sources: ".", tests: "test" });
+    gate = core.sonarMergeGate(sonar, rec.sonar);
+    audit("desk", gate.allowed ? "merge.gate_passed" : "merge.blocked_by_sonar", { branch, sonar_gate: gate.gate }, ref);
+  }
   await git(["checkout", "-q", "-f", "main"]);
   await git(["clean", "-q", "-fd", "--", "docs"]);
-  if (patch && verified) {
-    // Docs-only and verified: merge it so the next merge is compared against fixed docs.
+  if (patch && verified && !gate.allowed) {
+    rec.status = "blocked_by_sonar";
+  } else if (patch && verified) {
+    // Docs-only, verified, and the SonarCloud gate (when configured) passed: merge it
+    // so the next merge is compared against fixed docs.
     const mm = await git(["merge", "--no-ff", "-q", "-m", `Merge ${branch}: docs updated after ${pr.id}`, branch]);
     rec.status = mm.code === 0 ? "docs_fixed" : "docs_fixed_merge_failed";
     audit("desk", "docs.fix_merged", { branch, merged: mm.code === 0 }, ref);
@@ -110,8 +121,9 @@ async function onMerge(pr, { deadline }) {
   return done(rec);
 }
 
-function done(rec) {
+async function done(rec) {
   rec.finishedAt = nowIso();
+  state.mainHead = (await git(["rev-parse", "main"])).stdout.trim();
   audit("desk", "merge.done", { status: rec.status, findings: rec.findings?.length ?? 0, branch: rec.branch ?? null }, rec.id);
   saveState(); writeReport();
 }
@@ -133,16 +145,25 @@ async function main() {
   core.fitFeed(args, feed);
   const omegaVer = await core.run(process.execPath, [config.omega.launcher, "--version"], { timeoutMs: 30000 });
   const tirionVer = await core.run(config.tirion.exe, ["--version"], { timeoutMs: 30000 });
-  audit("desk", "desk.start", { desk: "docs-drift-fixer", pid: process.pid, ...args, feed_items: feed.length,
+  audit("desk", "desk.start", { desk: "docs-drift-fixer", pid: process.pid, resumed, ...args, feed_items: feed.length,
     omega: omegaVer.stdout.trim(), omega_models: config.omega.models, tirion: tirionVer.stdout.trim(), tirion_models: config.tirion.models, merges: "simulated PR feed" });
-  const baseline = await core.makeSandbox(path.join(ROOT, "template", "mathkit"), SANDBOX);
+  const { baseline, reused } = await core.ensureSandbox(path.join(ROOT, "template", "mathkit"), SANDBOX, resumed);
+  if (!reused) state.mainHead = baseline;
   const base = await docCheck(SANDBOX, "baseline");
-  audit("desk", "desk.sandbox_ready", { path: SANDBOX, baseline_commit: baseline, baseline_docs_ok: base.ok, baseline_problems: base.problems });
+  audit("desk", "desk.sandbox_ready", { path: SANDBOX, baseline_commit: baseline, reused, main_head: state.mainHead, baseline_docs_ok: base.ok, baseline_problems: base.problems });
   saveState(); writeReport();
   await core.feedLoop({ root: ROOT, feed, audit, label: "id", durationMin: args.durationMin, scale: args.scale, maxItems: args.maxItems,
     exitWhenIdle: args.exitWhenIdle, heartbeatMin: args.heartbeatMin, pollSec: args.pollSec, handle: onMerge,
     heartbeat: () => ({ merges: Object.keys(state.merges).length, docs_updates: state.fixesUsed, tirion_cost_usd: state.costUsdMicros / 1e6 }),
-    onStop: async () => { saveState(); writeReport(true); } });
+    onStop: async () => { saveState(); writeReport(true); },
+    checkpoint: state.loop, save: saveState,
+    // A merge cut off mid-way: if it had finished, keep it. Otherwise reset main
+    // to the last finished merge, drop its branches, and replay it.
+    onInterrupted: async (id) => {
+      if (state.merges[id]?.finishedAt) return { alreadyDone: true };
+      delete state.merges[id];
+      return core.recoverSandbox(git, { mainHead: state.mainHead, branches: [`feature/${id}`, `docs/after-${id}`], cleanPaths: ["."] });
+    } });
   const fixed = Object.values(state.merges).filter((r) => r.status === "docs_fixed").length;
   audit("desk", "desk.finish", { merges: Object.keys(state.merges).length, docs_updates: state.fixesUsed, docs_fixed: fixed, tirion_cost_usd: state.costUsdMicros / 1e6 });
   saveState(); writeReport(true);

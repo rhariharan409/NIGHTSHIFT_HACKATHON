@@ -15,7 +15,26 @@ export function deskConfig(file) {
   return config;
 }
 
-export const writeText = (p, s) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
+// Windows briefly locks a file another process is copying (EBUSY/EPERM): retry
+// for up to ~3 s instead of crashing.
+export function retrySync(fn) {
+  for (let i = 0; ; i++) {
+    try { return fn(); }
+    catch (e) { if (i >= 60 || !/EBUSY|EPERM|EACCES/.test(e.code)) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50); }
+  }
+}
+
+// Atomic write: a kill or power cut mid-write leaves the old file, never half a file.
+export const writeText = (p, s) => {
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  const tmp = `${p}.tmp-${process.pid}`;
+  const fd = fs.openSync(tmp, "w");
+  try { fs.writeSync(fd, s); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+  for (let i = 0; ; i++) {
+    try { fs.renameSync(tmp, p); return; }
+    catch (e) { if (i >= 20 || !/EPERM|EBUSY|EACCES/.test(e.code)) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50); }
+  }
+};
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
 export const nowIso = () => new Date().toISOString();
@@ -51,32 +70,81 @@ export function extractJson(text) {
 }
 
 // ---------- run folder + audit ----------
-export function createRun(root, kind) {
+// With resume=true, reopen the newest run of this kind that never finished
+// (no result.json) instead of starting a new one. Returns resumed: true then.
+export function createRun(root, kind, { resume = false } = {}) {
   if (kind && !/^[a-z0-9_-]{1,64}$/i.test(kind)) throw new Error("Invalid run name");
-  const runId = new Date().toISOString().replace(/[-:]/g, "").replace(/\..*/, "").replace("T", "-") + (kind ? `-${kind}` : "");
-  const RUN = path.join(root, "runs", runId);
-  const dirs = { runId, RUN, ARTIFACTS: path.join(RUN, "artifacts"), OMEGA_WORK: path.join(RUN, "omega-work") };
+  const runs = path.join(root, "runs");
+  let runId = null, resumed = false;
+  if (resume && fs.existsSync(runs)) {
+    const hit = fs.readdirSync(runs).filter((d) => (kind ? d.endsWith(`-${kind}`) : true) && fs.existsSync(path.join(runs, d, "audit.jsonl")))
+      .sort().reverse().find((d) => !fs.existsSync(path.join(runs, d, "result.json")));
+    if (hit) { runId = hit; resumed = true; }
+  }
+  runId ??= new Date().toISOString().replace(/[-:]/g, "").replace(/\..*/, "").replace("T", "-") + (kind ? `-${kind}` : "");
+  const RUN = path.join(runs, runId);
+  const dirs = { runId, RUN, resumed, ARTIFACTS: path.join(RUN, "artifacts"), OMEGA_WORK: path.join(RUN, "omega-work") };
   fs.mkdirSync(dirs.ARTIFACTS, { recursive: true });
   fs.mkdirSync(dirs.OMEGA_WORK, { recursive: true });
-  writeText(path.join(root, "runs", "LATEST"), runId);
+  writeText(path.join(runs, "LATEST"), runId);
   return dirs;
 }
 
-export function createAudit(file, runId) {
-  let seq = 0, head = "GENESIS";
-  // Resume an existing log (e.g. morning approvals) without breaking the chain.
-  if (fs.existsSync(file)) {
-    const last = fs.readFileSync(file, "utf8").trim().split("\n").filter(Boolean).at(-1);
-    if (last) { const r = JSON.parse(last); seq = r.seq; head = r.hash; }
+// Resumed desks reload what they saved: state.json is merged into the fresh state.
+export function loadState(RUN, state, extra = {}) {
+  const p = path.join(RUN, "state.json");
+  if (fs.existsSync(p)) Object.assign(state, readJson(p));
+  for (const [name, target] of Object.entries(extra)) {
+    const f = path.join(RUN, name);
+    if (fs.existsSync(f)) { const v = readJson(f); Array.isArray(target) ? target.push(...v) : Object.assign(target, v); }
   }
+  return state;
+}
+
+export function createAudit(file, runId) {
+  let seq = 0, head = "GENESIS", repaired = null;
+  // Resume an existing log (morning approvals, or a restart after a crash or
+  // power cut) without breaking the chain. Only a torn LAST line (cut
+  // mid-write) is dropped, and that is recorded; nothing earlier is touched.
+  if (fs.existsSync(file)) {
+    const raw = retrySync(() => fs.readFileSync(file, "utf8"));
+    const lines = raw.split("\n").filter((l) => l.trim());
+    const parse = (l) => { try { const r = JSON.parse(l); return r.hash && r.seq ? r : null; } catch { return null; } };
+    let last = lines.length ? parse(lines.at(-1)) : null;
+    if (lines.length && !last) {
+      repaired = { dropped_bytes: Buffer.byteLength(lines.pop()) };
+      last = lines.length ? parse(lines.at(-1)) : null;
+      if (lines.length && !last) throw new Error(`${file}: more than the last line is damaged; refusing to continue the chain`);
+    }
+    if (repaired) {
+      retrySync(() => fs.writeFileSync(file, lines.length ? lines.join("\n") + "\n" : ""));
+      repaired.kept_records = lines.length;
+    }
+    if (last) { seq = last.seq; head = last.hash; }
+  }
+  const fd = retrySync(() => fs.openSync(file, "a"));
   const audit = (actor, event, data = {}, ref = null) => {
     const rec = { seq: ++seq, ts: nowIso(), run_id: runId, actor, event, ref, data, prev: head };
     head = sha256(JSON.stringify(rec));
-    fs.appendFileSync(file, JSON.stringify({ ...rec, hash: head }) + "\n");
+    fs.writeSync(fd, JSON.stringify({ ...rec, hash: head }) + "\n");
+    fs.fsyncSync(fd); // on disk before we move on: survives a power cut
     console.log(`${rec.ts} ${actor.padEnd(18)} ${event}${ref ? ` [${ref}]` : ""}`);
   };
   audit.info = () => ({ seq, head });
+  if (repaired) audit("desk", "audit.repaired", { ...repaired, note: "last line was cut off by an interruption; dropped so the chain stays intact" });
   return audit;
+}
+
+// After an interruption the sandbox may be mid-branch with half-made edits:
+// put it back on main at the last commit we know was finished.
+export async function recoverSandbox(git, { mainHead, branches = [], cleanPaths = ["."] } = {}) {
+  await git(["merge", "--abort"]);
+  await git(["checkout", "-q", "-f", "main"]);
+  if (mainHead) await git(["reset", "-q", "--hard", mainHead]);
+  await git(["clean", "-q", "-fd", "--", ...cleanPaths]);
+  const deleted = [];
+  for (const b of branches) if ((await git(["branch", "-q", "-D", b])).code === 0) deleted.push(b);
+  return { head: (await git(["rev-parse", "HEAD"])).stdout.trim(), deleted_branches: deleted };
 }
 
 // ---------- models: quota-aware fallback ----------
@@ -84,8 +152,11 @@ const TRANSIENT = /\b(500|502|503|504)\b|UNAVAILABLE|stalled|ETIMEDOUT|ECONNRESE
 const QUOTA = /RESOURCE_EXHAUSTED|exceeded your current quota|\b429\b/i;
 const DAILY = /per day|requests per day|PerDay/i;
 
-export function createModelPool(audit) {
-  const until = {}; // model -> ms timestamp it is benched until
+// benchFile (optional): where benches are kept, so a restarted desk does not
+// spend requests re-discovering that a model's daily quota is gone.
+export function createModelPool(audit, benchFile = null) {
+  const until = benchFile && fs.existsSync(benchFile) ? readJson(benchFile) : {}; // model -> ms timestamp it is benched until
+  const saveBench = () => { if (benchFile) writeText(benchFile, JSON.stringify(until, null, 2)); };
   // add-gemini-key.ps1 touches this file after storing a new key: models
   // benched before that moment get another chance on the new key.
   const marker = process.env.NIGHTSHIFT_KEY_MARKER || path.join(eventsRoot, ".gemini-key-rotated");
@@ -96,6 +167,7 @@ export function createModelPool(audit) {
       keyStamp = now;
       const freed = Object.keys(until).filter((m) => until[m] > Date.now());
       for (const m of freed) delete until[m];
+      saveBench();
       audit("desk", "model.key_rotated", { freed_models: freed, note: "a new Gemini key was stored; benched models are tried again" });
     }
   };
@@ -107,6 +179,7 @@ export function createModelPool(audit) {
         const daily = DAILY.test(text);
         const mins = daily ? 24 * 60 : 2;
         until[model] = Date.now() + mins * 60000;
+        saveBench();
         audit("desk", "model.benched", { model, by: who, reason: daily ? "daily free-tier quota used up" : "per-minute rate limit", benched_min: mins }, ref);
         return "next";
       }
@@ -118,6 +191,16 @@ export function createModelPool(audit) {
 // ---------- Omega ----------
 export async function omegaCall({ config, audit, pool, specPath, input, role, ref, cwd }) {
   audit(`omega:${role}`, "omega.request", { spec: path.basename(specPath), input_chars: input.length, input_sha256: sha256(input) }, ref);
+  // Answers are cached per (spec, role, input): an item redone after an
+  // interruption gets the same answer back without spending quota again.
+  const cacheFile = cwd ? path.join(cwd, "cache", `${sha256(`${path.basename(specPath)}\n${role}\n${input}`)}.json`) : null;
+  if (cacheFile && fs.existsSync(cacheFile)) {
+    try {
+      const hit = readJson(cacheFile);
+      audit(`omega:${role}`, "omega.result", { model: hit.model, cached: true, note: "answer reused after a restart", output: hit.output }, ref);
+      return hit.output;
+    } catch {}
+  }
   const models = pool.usable(config.omega.models);
   if (!models.length) { audit(`omega:${role}`, "omega.no_model", { reason: "every configured model is benched for quota" }, ref); return null; }
   for (const model of models) {
@@ -125,7 +208,11 @@ export async function omegaCall({ config, audit, pool, specPath, input, role, re
       const r = await run(process.execPath, [config.omega.launcher, "run", "--spec", specPath, "--input", input.slice(0, 24000),
         "--backend", config.omega.backend, "--model", model, "--no-mcp"], { cwd, timeoutMs: config.omega.timeoutSeconds * 1000 });
       const parsed = r.code === 0 ? extractJson(r.stdout) : null;
-      if (parsed) { audit(`omega:${role}`, "omega.result", { model, attempt, ms: r.ms, output: parsed }, ref); return parsed; }
+      if (parsed) {
+        audit(`omega:${role}`, "omega.result", { model, attempt, ms: r.ms, output: parsed }, ref);
+        if (cacheFile) writeText(cacheFile, JSON.stringify({ model, at: nowIso(), output: parsed }));
+        return parsed;
+      }
       const reason = r.timedOut ? "timeout" : r.code === 0 ? "unparseable_output" : "error";
       audit(`omega:${role}`, "omega.attempt_failed", { model, attempt, ms: r.ms, exit_code: r.code, reason, stdout: clip(r.stdout, 500), stderr: clip(r.stderr, 500) }, ref);
       if (reason === "unparseable_output") continue;
@@ -171,6 +258,16 @@ export async function tirionCall({ config, audit, pool, cwd, prompt, ref, artifa
 }
 
 // ---------- SonarCloud ----------
+// Merge gate: once SonarCloud is configured, nothing merges unless the quality
+// gate of that change is OK. Without SonarCloud the merge is allowed but the
+// audit log says plainly that the gate was not checked.
+export function sonarMergeGate(sonar, scan) {
+  const configured = !!(sonar.token && sonar.organization && sonar.projectKey);
+  if (!configured) return { allowed: true, gate: "not_configured" };
+  const status = scan?.status ?? "not_scanned";
+  return { allowed: status === "OK", gate: status };
+}
+
 export function sonarSettings(config) {
   return {
     hostUrl: process.env.SONAR_HOST_URL || config.sonar.hostUrl,
@@ -217,6 +314,17 @@ export async function sonarScan({ sonar, audit, cwd, ref, artifactsDir, version,
 // ---------- sandbox git repo + fenced repro ----------
 export const gitIn = (dir) => (args) => run("git", ["-C", dir, ...args], { timeoutMs: 60000 });
 
+// On resume, reuse the sandbox if it got as far as its baseline commit;
+// otherwise (cut off while it was being built) build it again.
+export async function ensureSandbox(templateDir, sandbox, resumed) {
+  if (resumed && fs.existsSync(path.join(sandbox, ".git"))) {
+    const base = await gitIn(sandbox)(["rev-list", "--max-parents=0", "HEAD"]);
+    if (base.code === 0 && base.stdout.trim()) return { baseline: base.stdout.trim().split("\n")[0], reused: true };
+  }
+  if (fs.existsSync(sandbox)) fs.rmSync(sandbox, { recursive: true, force: true });
+  return { baseline: await makeSandbox(templateDir, sandbox), reused: false };
+}
+
 export async function makeSandbox(templateDir, sandbox) {
   const git = gitIn(sandbox);
   fs.cpSync(templateDir, sandbox, { recursive: true });
@@ -253,14 +361,43 @@ export async function changedFiles(git) {
 // ---------- timed feed loop ----------
 // feed items carry releaseAtMinute; handle(item) processes one. Heartbeats keep
 // the audit log alive for the whole planned window.
-export async function feedLoop({ root, feed, audit, durationMin, scale, maxItems, exitWhenIdle, heartbeatMin, pollSec, handle, heartbeat, onStop, label }) {
-  const started = Date.now();
-  const deadline = started + durationMin * 60000;
-  const released = new Set();
+//
+// Checkpointing (pull-the-plug safe): pass `checkpoint` (an object kept inside
+// the desk's state, e.g. state.loop) and `save` (writes the desk's state). The
+// loop records the run's start, deadline and feed clock, the items finished, and
+// the item in progress. On a restart with the same checkpoint the clock and
+// deadline carry on from the original start, finished items are skipped, and an
+// item that was cut off is handed to onInterrupted(id) for clean-up and then
+// done again from its beginning.
+export async function feedLoop({ root, feed, audit, durationMin, scale, maxItems, exitWhenIdle, heartbeatMin, pollSec, handle, heartbeat, onStop, label,
+  checkpoint = null, save = null, onInterrupted = null }) {
+  const cp = checkpoint ?? {};
+  const resumed = !!cp.startedMs;
+  if (!resumed) Object.assign(cp, { startedMs: Date.now(), deadlineMs: Date.now() + durationMin * 60000, scale, durationMin, done: [], current: null, resumes: [] });
+  const started = cp.startedMs, deadline = cp.deadlineMs;
+  scale = cp.scale;
+  const released = new Set(cp.done);
+  const persist = () => save?.();
+  if (resumed) {
+    const interrupted = cp.current;
+    const info = { resumed_at: nowIso(), elapsed_min: Math.round((Date.now() - started) / 60000),
+      remaining_min: Math.round((deadline - Date.now()) / 60000), done: cp.done, interrupted: interrupted ?? null,
+      pending_in_feed: feed.filter((i) => !released.has(i[label])).length };
+    cp.resumes.push({ at: info.resumed_at, interrupted: interrupted ?? null, done: cp.done.length });
+    cp.current = null;
+    if (interrupted != null) {
+      // onInterrupted cleans up and may answer { alreadyDone: true } when the
+      // item had finished and was saved just before the cut: keep it, don't redo.
+      info.recovery = (await onInterrupted?.(interrupted)) ?? null;
+      if (info.recovery?.alreadyDone) { cp.done.push(interrupted); released.add(interrupted); }
+    }
+    audit("desk", "desk.resumed", info, interrupted != null ? String(interrupted) : null);
+    persist();
+  } else persist();
   let lastBeat = Date.now(), stopping = false;
   const stop = async (reason) => {
     if (stopping) return; stopping = true;
-    audit("desk", "desk.stopped", { reason });
+    audit("desk", "desk.stopped", { reason, done: cp.done.length, in_progress: cp.current });
     await onStop?.(reason);
     process.exit(0);
   };
@@ -274,9 +411,14 @@ export async function feedLoop({ root, feed, audit, durationMin, scale, maxItems
     const due = feed.filter((i) => !released.has(i[label]) && i.releaseAtMinute / scale <= elapsed);
     for (const item of due) {
       if (released.size >= maxItems || Date.now() >= deadline) break;
-      released.add(item[label]);
+      const id = item[label];
+      released.add(id);
+      cp.current = id; persist();
+      audit("desk", "item.started", { item: id }, String(id));
       try { await handle(item, { deadline }); }
-      catch (e) { audit("desk", "item.error", { error: String(e.stack || e) }, String(item[label])); }
+      catch (e) { audit("desk", "item.error", { error: String(e.stack || e) }, String(id)); }
+      cp.done.push(id); cp.current = null; persist();
+      audit("desk", "item.checkpoint", { item: id, done: cp.done.length, pending_in_feed: feed.length - released.size }, String(id));
       if (fs.existsSync(stopFile)) break;
     }
     if (fs.existsSync(stopFile)) { fs.rmSync(stopFile); await stop("stop requested by stop-desk.ps1"); }
@@ -302,6 +444,7 @@ export function commonArgs(config) {
     heartbeatMin: Number(argValue("--heartbeat", config.heartbeatMinutes)),
     pollSec: Number(argValue("--poll", config.pollSeconds)),
     kind: argValue("--kind", process.argv.includes("--exit-when-idle") ? "validate" : "night"),
+    resume: process.argv.includes("--resume"),
   };
 }
 
