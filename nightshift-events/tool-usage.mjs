@@ -19,7 +19,7 @@ const { stamp, dir: sessionDir } = sessionFromArgs();
 const doExport = !process.argv.includes("--no-export");
 const session = sessionDir;
 const meta = JSON.parse(fs.readFileSync(path.join(session, "session.json"), "utf8").replace(/^\uFEFF/, ""));
-const DESKS = ["issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "six-events"];
+const DESKS = ["issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "sonar-fix-desk", "six-events"];
 const tirion = (args) => { const r = spawnSync(TIRION, args, { encoding: "utf8", windowsHide: true, timeout: 120000, maxBuffer: 64 << 20 }); return { code: r.status, out: r.stdout ?? "", err: r.stderr ?? "" }; };
 const tjson = (args) => { const r = tirion([...args, "--json"]); try { return JSON.parse(r.out).data; } catch { return null; } };
 const count = (arr, f) => arr.reduce((m, x) => { const k = f(x); if (k != null) m[k] = (m[k] ?? 0) + 1; return m; }, {});

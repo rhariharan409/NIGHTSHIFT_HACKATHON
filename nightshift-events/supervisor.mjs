@@ -14,7 +14,7 @@ import os from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { deskDir, tirion as TIRION_BIN, sessionFromArgs, nodeExe, powershellExe } from "./lib/paths.mjs";
-import * as core from "./issue-triage-desk/lib/core.mjs";
+import * as core from "./lib/core.mjs";
 
 const NS = path.dirname(fileURLToPath(import.meta.url));
 const { dir: session } = sessionFromArgs();
@@ -41,6 +41,7 @@ const DESKS = {
   "issue-triage-desk": { script: "desk.mjs" },
   "overnight-incident-watcher": { script: "desk.mjs" },
   "docs-drift-fixer": { script: "desk.mjs" },
+  "sonar-fix-desk": { script: "desk.mjs" },
   "six-events": { script: "run.ts" },
 };
 const deskArgs = (d) => d === "six-events"

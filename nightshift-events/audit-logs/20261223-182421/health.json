@@ -1,0 +1,70 @@
+{
+  "updated": "2026-12-23T14:24:29.284Z",
+  "session": "20261223-182421",
+  "tag": "s20261223182421",
+  "minutes": 90,
+  "supervisor_pid": 34744,
+  "started": "2026-12-23T18:24:21.4249504+05:30",
+  "all_finished": true,
+  "desks": {
+    "issue-triage-desk": {
+      "pid": 3052,
+      "alive": false,
+      "finished": true,
+      "restarts": 0,
+      "records": 82,
+      "last_event": "desk.finish",
+      "last_ts": "2026-12-23T14:24:23.140Z",
+      "silent_min": 0
+    },
+    "overnight-incident-watcher": {
+      "pid": 29812,
+      "alive": false,
+      "finished": true,
+      "restarts": 0,
+      "records": 39,
+      "last_event": "desk.finish",
+      "last_ts": "2026-12-23T14:24:23.201Z",
+      "silent_min": 0
+    },
+    "docs-drift-fixer": {
+      "pid": 37856,
+      "alive": false,
+      "finished": true,
+      "restarts": 0,
+      "records": 43,
+      "last_event": "desk.finish",
+      "last_ts": "2026-12-23T14:24:23.329Z",
+      "silent_min": 0
+    },
+    "sonar-fix-desk": {
+      "pid": 35680,
+      "alive": false,
+      "finished": true,
+      "restarts": 1,
+      "records": 185,
+      "last_event": "desk.finish",
+      "last_ts": "2026-12-23T14:24:26.889Z",
+      "silent_min": 0
+    },
+    "six-events": {
+      "pid": 6096,
+      "alive": false,
+      "finished": true,
+      "restarts": 0,
+      "records": 508,
+      "last_event": "desk.finish",
+      "last_ts": "2026-12-23T14:24:27.767Z",
+      "silent_min": 0
+    }
+  },
+  "collector": {
+    "pid": 13444,
+    "alive": true
+  },
+  "keys": {
+    "pool_size": 0,
+    "current": "the key stored before the run",
+    "exhausted_today": 0
+  }
+}

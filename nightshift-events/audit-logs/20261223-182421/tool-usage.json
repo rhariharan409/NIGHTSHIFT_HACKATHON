@@ -1,0 +1,554 @@
+{
+  "stamp": "20261223-182421",
+  "generated": "2026-12-23T14:28:23.147Z",
+  "window_min": 90,
+  "totals": {
+    "omega_calls": 140,
+    "omega_live": 140,
+    "omega_reused": 0,
+    "omega_gave_up": 0,
+    "omega_roles": [
+      "labeler",
+      "reproducer",
+      "deduper",
+      "analyst",
+      "docs-auditor",
+      "picker",
+      "alerts",
+      "drift",
+      "prs",
+      "techdebt",
+      "deps",
+      "flaky"
+    ],
+    "tirion_sessions": 20,
+    "tirion_completed": 20,
+    "tirion_cut_off": 0,
+    "tirion_verification_passed": 12,
+    "tirion_events": 814,
+    "tirion_tool_calls": 76,
+    "tirion_model_steps": 75,
+    "tirion_cost_usd": 0.145307,
+    "verified_fixes": 14,
+    "commits": 6,
+    "approvals_queued": 1,
+    "docs_merged": 2,
+    "html_exports": 20
+  },
+  "omega": {
+    "issue-triage-desk": {
+      "calls": 12,
+      "answered": 12,
+      "answered_live": 12,
+      "reused_after_restart": 0,
+      "retried_attempts": 0,
+      "gave_up": 0,
+      "by_role": {
+        "labeler": 5,
+        "reproducer": 3,
+        "deduper": 4
+      },
+      "by_model": {
+        "gemini-3.5-flash-lite": 12
+      },
+      "avg_ms": 3894,
+      "omega_run_ids": 0,
+      "tools": {}
+    },
+    "overnight-incident-watcher": {
+      "calls": 2,
+      "answered": 2,
+      "answered_live": 2,
+      "reused_after_restart": 0,
+      "retried_attempts": 0,
+      "gave_up": 0,
+      "by_role": {
+        "analyst": 2
+      },
+      "by_model": {
+        "gemini-3.5-flash-lite": 2
+      },
+      "avg_ms": 4729,
+      "omega_run_ids": 0,
+      "tools": {}
+    },
+    "docs-drift-fixer": {
+      "calls": 2,
+      "answered": 2,
+      "answered_live": 2,
+      "reused_after_restart": 0,
+      "retried_attempts": 0,
+      "gave_up": 0,
+      "by_role": {
+        "docs-auditor": 2
+      },
+      "by_model": {
+        "gemini-3.5-flash-lite": 2
+      },
+      "avg_ms": 4002,
+      "omega_run_ids": 0,
+      "tools": {}
+    },
+    "sonar-fix-desk": {
+      "calls": 10,
+      "answered": 10,
+      "answered_live": 10,
+      "reused_after_restart": 0,
+      "retried_attempts": 2,
+      "gave_up": 0,
+      "by_role": {
+        "picker": 10
+      },
+      "by_model": {
+        "gemini-3.5-flash-lite": 10
+      },
+      "avg_ms": 4073,
+      "omega_run_ids": 0,
+      "tools": {}
+    },
+    "six-events": {
+      "calls": 114,
+      "answered": 114,
+      "answered_live": 114,
+      "reused_after_restart": 0,
+      "retried_attempts": 0,
+      "gave_up": 0,
+      "by_role": {
+        "alerts": 19,
+        "drift": 19,
+        "prs": 19,
+        "techdebt": 19,
+        "deps": 19,
+        "flaky": 19
+      },
+      "by_model": {},
+      "avg_ms": null,
+      "omega_run_ids": 114,
+      "tools": {
+        "watch_alerts": 19,
+        "watch_drift": 19,
+        "watch_prs": 19,
+        "watch_techdebt": 19,
+        "watch_deps": 19,
+        "watch_flaky": 19
+      }
+    }
+  },
+  "tirion": {
+    "by_desk": {
+      "issue-triage-desk": {
+        "results": 3,
+        "failed_attempts": 0,
+        "sessions": [
+          "sess_e333cae6020a772b",
+          "sess_e830bd5108855051",
+          "sess_ef4c1b3648f50355"
+        ],
+        "tool_calls": 28,
+        "tool_successes": 26,
+        "model_steps": 27,
+        "cost_usd": 0.037169,
+        "by_model": {
+          "gemini-3.5-flash-lite": 3
+        },
+        "verified_fixes": 3,
+        "unverified_fixes": 0,
+        "commits": 3,
+        "docs_merged": 0,
+        "approvals_queued": 0
+      },
+      "overnight-incident-watcher": {
+        "results": 1,
+        "failed_attempts": 0,
+        "sessions": [
+          "sess_003cd44b48a9b1d6"
+        ],
+        "tool_calls": 11,
+        "tool_successes": 8,
+        "model_steps": 9,
+        "cost_usd": 0.01322,
+        "by_model": {
+          "gemini-3.5-flash-lite": 1
+        },
+        "verified_fixes": 1,
+        "unverified_fixes": 0,
+        "commits": 1,
+        "docs_merged": 0,
+        "approvals_queued": 1
+      },
+      "docs-drift-fixer": {
+        "results": 2,
+        "failed_attempts": 0,
+        "sessions": [
+          "sess_a5c6e919e9413a23",
+          "sess_4c354fd0ae9d99ec"
+        ],
+        "tool_calls": 13,
+        "tool_successes": 13,
+        "model_steps": 14,
+        "cost_usd": 0.020615,
+        "by_model": {
+          "gemini-3.5-flash-lite": 2
+        },
+        "verified_fixes": 2,
+        "unverified_fixes": 0,
+        "commits": 2,
+        "docs_merged": 2,
+        "approvals_queued": 0
+      },
+      "sonar-fix-desk": {
+        "results": 8,
+        "failed_attempts": 0,
+        "sessions": [
+          "sess_c5eff02c7544cb84",
+          "sess_abf91669caa965cb",
+          "sess_140f03556e1dbfec",
+          "sess_4da2f767e969ad92",
+          "sess_f934e57eb757a361",
+          "sess_8b8fc1950d7cd0e0",
+          "sess_a7563094098763b2",
+          "sess_c450d958e42e99a6"
+        ],
+        "tool_calls": 24,
+        "tool_successes": 24,
+        "model_steps": 25,
+        "cost_usd": 0.062733,
+        "by_model": {
+          "gemini-3.5-flash-lite": 8
+        },
+        "verified_fixes": 8,
+        "unverified_fixes": 0,
+        "commits": 0,
+        "docs_merged": 0,
+        "approvals_queued": 0
+      },
+      "six-events": {
+        "results": 6,
+        "failed_attempts": 0,
+        "sessions": [],
+        "tool_calls": 0,
+        "tool_successes": 0,
+        "model_steps": 0,
+        "cost_usd": 0,
+        "by_model": {},
+        "verified_fixes": 0,
+        "unverified_fixes": 0,
+        "commits": 0,
+        "docs_merged": 0,
+        "approvals_queued": 0,
+        "reviews_drafted": 6,
+        "reviews_reused": 108
+      }
+    },
+    "sessions": [
+      {
+        "id": "sess_a5c6e919e9413a23",
+        "desk": "docs-drift-fixer",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "docs/after-PR-11",
+        "events": 57,
+        "cost": "$0.008731 (estimate)",
+        "call_pricing": "unknown (6 of 6 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T12:54:46Z",
+        "ended": "2026-12-23T12:55:35Z",
+        "task": "Pull request PR-11 (\"Rename slugify to toSlug\") was just merged into this repository (mathkit, a JavaScript ES-module library), and the docs"
+      },
+      {
+        "id": "sess_e333cae6020a772b",
+        "desk": "issue-triage-desk",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "fix/issue-101",
+        "events": 76,
+        "cost": "$0.012113 (estimate)",
+        "call_pricing": "complete (10 of 10 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T12:54:47Z",
+        "ended": "2026-12-23T12:56:03Z",
+        "task": "You are drafting a fix for GitHub issue #101 in this repository (tinyshop, a JavaScript ES-module shop library; money is integer cents)."
+      },
+      {
+        "id": "sess_342c730a257d5bcd",
+        "desk": "six-events",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "feature/sonar-fix-desk",
+        "events": 12,
+        "cost": "$0.001962 (estimate)",
+        "call_pricing": "complete (1 of 1 call priced)",
+        "resumable": "+ ok",
+        "verification": "not_started",
+        "started": "2026-12-23T12:54:47Z",
+        "ended": "2026-12-23T12:54:56Z",
+        "task": "Draft a diagnostic runbook for the named service. Include read-only observations, escalation and recovery criteria only. Never recommend res"
+      },
+      {
+        "id": "sess_c39847a01a089ce1",
+        "desk": "six-events",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "feature/sonar-fix-desk",
+        "events": 11,
+        "cost": "$0.001933 (estimate)",
+        "call_pricing": "complete (1 of 1 call priced)",
+        "resumable": "+ ok",
+        "verification": "not_started",
+        "started": "2026-12-23T12:55:15Z",
+        "ended": "2026-12-23T12:55:21Z",
+        "task": "Write the verification and rollback section of a reconciliation PR. The app renders all observed and desired values. Do not give numbers, a "
+      },
+      {
+        "id": "sess_2908564b4ab22c30",
+        "desk": "six-events",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "feature/sonar-fix-desk",
+        "events": 11,
+        "cost": "$0.001900 (estimate)",
+        "call_pricing": "complete (1 of 1 call priced)",
+        "resumable": "+ ok",
+        "verification": "not_started",
+        "started": "2026-12-23T12:55:40Z",
+        "ended": "2026-12-23T12:55:47Z",
+        "task": "Give a concise PR troubleshooting checklist. State what to inspect and how to verify a fix. Root cause and project toolchain are unknown. Om"
+      },
+      {
+        "id": "sess_c5eff02c7544cb84",
+        "desk": "sonar-fix-desk",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "nightshift/sonar-cw2zqsrfqrfx",
+        "events": 35,
+        "cost": "$0.007052 (estimate)",
+        "call_pricing": "complete (4 of 4 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T12:55:47Z",
+        "ended": "2026-12-23T12:56:13Z",
+        "task": "SonarQube Cloud reports this open issue on the main branch of this repository:"
+      },
+      {
+        "id": "sess_34be1620010cfb1e",
+        "desk": "six-events",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "feature/sonar-fix-desk",
+        "events": 11,
+        "cost": "$0.002008 (estimate)",
+        "call_pricing": "complete (1 of 1 call priced)",
+        "resumable": "+ ok",
+        "verification": "not_started",
+        "started": "2026-12-23T12:56:06Z",
+        "ended": "2026-12-23T12:56:13Z",
+        "task": "Give a concise tech debt remediation summary. State what to inspect and how to verify improvements. Root cause and project toolchain are unk"
+      },
+      {
+        "id": "sess_d70271c466c5c872",
+        "desk": "six-events",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "feature/sonar-fix-desk",
+        "events": 11,
+        "cost": "$0.001891 (estimate)",
+        "call_pricing": "complete (1 of 1 call priced)",
+        "resumable": "+ ok",
+        "verification": "not_started",
+        "started": "2026-12-23T12:56:32Z",
+        "ended": "2026-12-23T12:56:39Z",
+        "task": "Give a concise dependency update summary. State what to inspect and how to verify upgrades. Root cause and project toolchain are unknown. Om"
+      },
+      {
+        "id": "sess_9c722cc2e20d0b4d",
+        "desk": "six-events",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "feature/sonar-fix-desk",
+        "events": 11,
+        "cost": "$0.001876 (estimate)",
+        "call_pricing": "complete (1 of 1 call priced)",
+        "resumable": "+ ok",
+        "verification": "not_started",
+        "started": "2026-12-23T12:56:58Z",
+        "ended": "2026-12-23T12:57:04Z",
+        "task": "Give a concise flaky and broken test remediation summary. State what to inspect and how to verify stability. Root cause and project toolchai"
+      },
+      {
+        "id": "sess_e830bd5108855051",
+        "desk": "issue-triage-desk",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "fix/issue-102",
+        "events": 79,
+        "cost": "$0.011679 (estimate)",
+        "call_pricing": "complete (9 of 9 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T12:57:33Z",
+        "ended": "2026-12-23T12:58:29Z",
+        "task": "You are drafting a fix for GitHub issue #102 in this repository (tinyshop, a JavaScript ES-module shop library; money is integer cents)."
+      },
+      {
+        "id": "sess_abf91669caa965cb",
+        "desk": "sonar-fix-desk",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "nightshift/sonar-wnvbcf0wv9sr",
+        "events": 35,
+        "cost": "$0.012294 (estimate)",
+        "call_pricing": "complete (4 of 4 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T13:05:13Z",
+        "ended": "2026-12-23T13:05:45Z",
+        "task": "SonarQube Cloud reports this open issue on the main branch of this repository:"
+      },
+      {
+        "id": "sess_140f03556e1dbfec",
+        "desk": "sonar-fix-desk",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "nightshift/sonar-gdy9fuzkgcwx",
+        "events": 36,
+        "cost": "$0.006147 (estimate)",
+        "call_pricing": "unknown (3 of 3 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T13:14:18Z",
+        "ended": "2026-12-23T13:15:13Z",
+        "task": "SonarQube Cloud reports this open issue on the main branch of this repository:"
+      },
+      {
+        "id": "sess_003cd44b48a9b1d6",
+        "desk": "overnight-incident-watcher",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "incident/INC-001",
+        "events": 92,
+        "cost": "$0.013220 (estimate)",
+        "call_pricing": "complete (10 of 10 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T13:19:47Z",
+        "ended": "2026-12-23T13:20:37Z",
+        "task": "You are drafting a fix for production incident INC-001 in this repository (orderapi, a JavaScript ES-module order service; money is integer "
+      },
+      {
+        "id": "sess_4da2f767e969ad92",
+        "desk": "sonar-fix-desk",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "nightshift/sonar-lolqewviqp3r",
+        "events": 34,
+        "cost": "$0.006298 (estimate)",
+        "call_pricing": "complete (4 of 4 calls priced)",
+        "resumable": "+ ok",
+        "verification": "unverified",
+        "started": "2026-12-23T13:23:11Z",
+        "ended": "2026-12-23T13:23:24Z",
+        "task": "SonarQube Cloud reports this open issue on the main branch of this repository:"
+      },
+      {
+        "id": "sess_f934e57eb757a361",
+        "desk": "sonar-fix-desk",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "nightshift/sonar-lolqewviqp3s",
+        "events": 34,
+        "cost": "$0.009307 (estimate)",
+        "call_pricing": "complete (4 of 4 calls priced)",
+        "resumable": "+ ok",
+        "verification": "unverified",
+        "started": "2026-12-23T13:31:49Z",
+        "ended": "2026-12-23T13:32:13Z",
+        "task": "SonarQube Cloud reports this open issue on the main branch of this repository:"
+      },
+      {
+        "id": "sess_ef4c1b3648f50355",
+        "desk": "issue-triage-desk",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "fix/issue-104",
+        "events": 95,
+        "cost": "$0.013377 (estimate)",
+        "call_pricing": "complete (11 of 11 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T13:35:11Z",
+        "ended": "2026-12-23T13:35:45Z",
+        "task": "You are drafting a fix for GitHub issue #104 in this repository (tinyshop, a JavaScript ES-module shop library; money is integer cents)."
+      },
+      {
+        "id": "sess_8b8fc1950d7cd0e0",
+        "desk": "sonar-fix-desk",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "nightshift/sonar-cw2zqsrfqrfx-try2",
+        "events": 35,
+        "cost": "$0.007297 (estimate)",
+        "call_pricing": "complete (4 of 4 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T13:38:03Z",
+        "ended": "2026-12-23T13:38:35Z",
+        "task": "IMPORTANT: this is attempt 2. Your previous change for this issue was merged, but SonarQube Cloud analysed main again and STILL reports the "
+      },
+      {
+        "id": "sess_a7563094098763b2",
+        "desk": "sonar-fix-desk",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "nightshift/sonar-wnvbcf0wv9sr-try2",
+        "events": 37,
+        "cost": "$0.007321 (estimate)",
+        "call_pricing": "unknown (4 of 4 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T13:40:11Z",
+        "ended": "2026-12-23T13:41:06Z",
+        "task": "IMPORTANT: this is attempt 2. Your previous change for this issue was merged, but SonarQube Cloud analysed main again and STILL reports the "
+      },
+      {
+        "id": "sess_c450d958e42e99a6",
+        "desk": "sonar-fix-desk",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "nightshift/sonar-gdy9fuzkgcwx-try2",
+        "events": 35,
+        "cost": "$0.007017 (estimate)",
+        "call_pricing": "complete (4 of 4 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T13:42:34Z",
+        "ended": "2026-12-23T13:43:10Z",
+        "task": "IMPORTANT: this is attempt 2. Your previous change for this issue was merged, but SonarQube Cloud analysed main again and STILL reports the "
+      },
+      {
+        "id": "sess_4c354fd0ae9d99ec",
+        "desk": "docs-drift-fixer",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "docs/after-PR-12",
+        "events": 67,
+        "cost": "$0.011884 (estimate)",
+        "call_pricing": "complete (9 of 9 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T13:54:57Z",
+        "ended": "2026-12-23T13:55:45Z",
+        "task": "Pull request PR-12 (\"round() now defaults to whole numbers\") was just merged into this repository (mathkit, a JavaScript ES-module library),"
+      }
+    ],
+    "session_audit": {
+      "scanned": 20,
+      "with_exact_evidence": 14,
+      "critical": 0,
+      "high": 0,
+      "findings": 0
+    },
+    "session_audit_line": "20 sessions scanned, 14 with exact evidence, 0 critical / 0 high findings, 0 findings in total"
+  }
+}

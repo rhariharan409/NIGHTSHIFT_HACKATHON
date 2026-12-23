@@ -32,7 +32,7 @@ function buildNav() {
 
   let html = `<a href="#/" class="nav-link" data-route="/">Overview</a>`;
   html += `<div class="nav-group-label">Six-hour run</div>`;
-  html += `<a href="#/night" class="nav-link" data-route="/night">Night Session (all 9)</a>`;
+  html += `<a href="#/night" class="nav-link" data-route="/night">Night Session (all 10)</a>`;
   html += `<a href="#/tools" class="nav-link" data-route="/tools">Omega &amp; Tirion usage</a>`;
   html += `<a href="#/archive" class="nav-link" data-route="/archive">Audit Logs</a>`;
   
@@ -92,7 +92,7 @@ function renderOverview() {
     </div>
     <a href="#/night" class="overview-row" style="border-color: var(--primary);">
       <div>
-        <div class="overview-title">Night Session: all 9 events, six hours, audited</div>
+        <div class="overview-title">Night Session: all 10 events, audited</div>
         <div class="overview-desc">Start, pull the plug, resume, watch the live audit timeline, download the verified audit package.</div>
       </div>
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; color: var(--primary);">Open &rarr;</div>

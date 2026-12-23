@@ -72,6 +72,12 @@ const scenarios = [
     title: "Docs Drift Fixer",
     description: "Run docs drift fixer once",
     run: { cmd: "node", args: ["desk.mjs", "--max-items", "1", "--exit-when-idle"], cwd: path.join(NS, "docs-drift-fixer") }
+  },
+  {
+    id: "sonar-fix-desk",
+    title: "SonarQube Fix Desk",
+    description: "Check the SonarQube fix desk's setup (reads SonarQube, fixes nothing)",
+    run: { cmd: "node", args: ["desk.mjs", "--max-items", "0", "--exit-when-idle", "--kind", "setupcheck"], cwd: path.join(NS, "sonar-fix-desk") }
   }
 ];
 

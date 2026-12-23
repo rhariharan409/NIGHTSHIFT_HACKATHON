@@ -17,12 +17,13 @@ import { fileURLToPath } from "node:url";
 const NS = ((up) => (fs.existsSync(path.join(up, "nightshift-events", "lib", "core.mjs")) ? path.join(up, "nightshift-events") : up))(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const LOGS = path.join(NS, "audit-logs");
 const SIX = fs.existsSync(path.join(NS, "six-events", "shift", "run.ts")) ? path.join(NS, "six-events") : path.resolve(NS, "..");
-const DESKS = ["issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "six-events"];
+const DESKS = ["issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "sonar-fix-desk", "six-events"];
 const SOURCES = ["alerts", "drift", "prs", "techdebt", "deps", "flaky"];
 const EVENTS = [
   { id: "issue-triage-desk", title: "Issue Triage Desk", desk: "issue-triage-desk", kind: "desk" },
   { id: "overnight-incident-watcher", title: "Overnight Incident Watcher", desk: "overnight-incident-watcher", kind: "desk" },
   { id: "docs-drift-fixer", title: "Docs Drift Fixer", desk: "docs-drift-fixer", kind: "desk" },
+  { id: "sonar-fix-desk", title: "SonarQube Fix Desk", desk: "sonar-fix-desk", kind: "desk" },
   { id: "alerts", title: "Alerts Triage", desk: "six-events", kind: "source" },
   { id: "drift", title: "Deployment Drift", desk: "six-events", kind: "source" },
   { id: "prs", title: "Pull Request Babysitting", desk: "six-events", kind: "source" },

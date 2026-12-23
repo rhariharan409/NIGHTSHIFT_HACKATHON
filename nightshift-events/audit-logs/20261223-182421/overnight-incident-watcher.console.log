@@ -1,0 +1,39 @@
+2026-12-23T12:54:22.328Z desk               desk.start
+2026-12-23T12:54:23.170Z desk               desk.sandbox_ready
+2026-12-23T12:54:23.198Z desk               item.started [b01]
+2026-12-23T12:54:23.353Z logs(sim)          logs.burst [b01]
+2026-12-23T12:54:23.356Z watcher            logs.scanned [b01]
+2026-12-23T12:54:23.375Z desk               item.checkpoint [b01]
+2026-12-23T13:04:23.431Z desk               desk.heartbeat
+2026-12-23T13:14:23.496Z desk               desk.heartbeat
+2026-12-23T13:19:23.554Z desk               item.started [b02]
+2026-12-23T13:19:23.685Z logs(sim)          logs.burst [b02]
+2026-12-23T13:19:23.690Z watcher            logs.scanned [b02]
+2026-12-23T13:19:23.692Z watcher            incident.opened [INC-001]
+2026-12-23T13:19:23.696Z omega:analyst      omega.request [INC-001]
+2026-12-23T13:19:30.229Z omega:analyst      omega.result [INC-001]
+2026-12-23T13:19:30.368Z desk               repro.ran [INC-001]
+2026-12-23T13:19:30.474Z desk               git.branch_created [INC-001]
+2026-12-23T13:19:30.476Z tirion             tirion.request [INC-001]
+2026-12-23T13:20:37.838Z tirion             tirion.result [INC-001]
+2026-12-23T13:20:38.536Z desk               fix.verified [INC-001]
+2026-12-23T13:20:38.766Z desk               git.commit [INC-001]
+2026-12-23T13:20:38.771Z sonar              sonar.skipped [INC-001]
+2026-12-23T13:20:38.773Z desk               approval.queued [INC-001]
+2026-12-23T13:20:38.947Z watcher            incident.note_written [INC-001]
+2026-12-23T13:20:38.963Z desk               item.checkpoint [b02]
+2026-12-23T13:24:38.984Z desk               desk.heartbeat
+2026-12-23T13:34:39.054Z desk               desk.heartbeat
+2026-12-23T13:44:39.122Z desk               desk.heartbeat
+2026-12-23T13:54:39.219Z desk               desk.heartbeat
+2026-12-23T14:04:39.304Z desk               item.started [b03]
+2026-12-23T14:04:39.420Z logs(sim)          logs.burst [b03]
+2026-12-23T14:04:39.423Z watcher            logs.scanned [b03]
+2026-12-23T14:04:39.424Z watcher            incident.opened [INC-002]
+2026-12-23T14:04:39.426Z omega:analyst      omega.request [INC-002]
+2026-12-23T14:04:42.354Z omega:analyst      omega.result [INC-002]
+2026-12-23T14:04:42.365Z watcher            incident.note_written [INC-002]
+2026-12-23T14:04:42.377Z desk               item.checkpoint [b03]
+2026-12-23T14:04:42.379Z desk               desk.heartbeat
+2026-12-23T14:14:42.467Z desk               desk.heartbeat
+2026-12-23T14:24:23.201Z desk               desk.finish

@@ -42,7 +42,7 @@ function Show-Doing {
   # What each desk is doing right now, from its own saved progress.
   $stamp = Get-Session
   $meta = Get-Content (Join-Path $ns "audit-logs\$stamp\session.json") -Raw | ConvertFrom-Json
-  foreach ($d in "issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer") {
+  foreach ($d in "issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "sonar-fix-desk") {
     $run = Get-ChildItem (Join-Path (Get-DeskDir $d) "runs") -Directory -Filter "*-$($meta.tag)" | Sort-Object Name | Select-Object -Last 1
     if (-not $run -or -not (Test-Path (Join-Path $run.FullName "state.json"))) { Write-Host ("  {0,-28} not started" -f $d); continue }
     $s = Get-Content (Join-Path $run.FullName "state.json") -Raw | ConvertFrom-Json
@@ -102,7 +102,7 @@ Wait-Enter
 Show-Step "The audit logs stop mid-work" "The last record of each log: no 'desk.stopped', because nothing got to shut down."
 $stamp = Get-Session
 $meta = Get-Content (Join-Path $ns "audit-logs\$stamp\session.json") -Raw | ConvertFrom-Json
-foreach ($d in "issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "six-events") {
+foreach ($d in "issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "sonar-fix-desk", "six-events") {
   $run = Get-ChildItem (Join-Path (Get-DeskDir $d) "runs") -Directory -Filter (Get-DeskRunFilter $d $meta.tag) | Sort-Object Name | Select-Object -Last 1
   $last = Get-Content (Join-Path $run.FullName "audit.jsonl") -Tail 1 | ConvertFrom-Json
   Write-Host ("  {0,-28} record {1,-5} {2,-22} {3}" -f $d, $last.seq, $last.event, $(if ($last.ref) { "[$($last.ref)]" } else { "" }))

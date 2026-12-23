@@ -1,0 +1,86 @@
+{
+  "desk": "docs-drift-fixer",
+  "runId": "20261223-125421-s20261223182421",
+  "startedAt": "2026-12-23T12:54:21.647Z",
+  "merges": {
+    "PR-11": {
+      "id": "PR-11",
+      "title": "Rename slugify to toSlug",
+      "status": "docs_fixed",
+      "mergeCommit": "cbe603a6b0286034d35f2030c56e31bf944510e9",
+      "findings": [
+        {
+          "file": "README.md",
+          "section": "Quick Start",
+          "problem": "README imports and uses the removed 'slugify' function instead of 'toSlug'.",
+          "fix": "Replace 'slugify' with 'toSlug' in the import statement and example code."
+        },
+        {
+          "file": "docs/API.md",
+          "section": "slugify",
+          "problem": "Documentation still refers to the renamed function as 'slugify' instead of 'toSlug', leaving 'toSlug' undocumented.",
+          "fix": "Rename the section heading and examples from 'slugify' to 'toSlug'."
+        }
+      ],
+      "summary": "The function 'slugify' was renamed to 'toSlug', but README.md and docs/API.md still use the old name in imports, examples, and section headings.",
+      "cost_usd": 0.008731,
+      "tirion_session": "sess_a5c6e919e9413a23",
+      "commit": "10c8193b70a00fc15d05082d3491026900389913",
+      "sonar": {
+        "status": "skipped"
+      },
+      "branch": "docs/after-PR-11",
+      "finishedAt": "2026-12-23T12:55:36.608Z"
+    },
+    "PR-12": {
+      "id": "PR-12",
+      "title": "round() now defaults to whole numbers",
+      "status": "docs_fixed",
+      "mergeCommit": "2e6d3d42a9ce2737ecc811146792555b04066432",
+      "findings": [
+        {
+          "file": "README.md",
+          "section": "Usage example",
+          "problem": "Example `round(sum([0.1, 0.2]))` expects 0.3, but with the default `digits = 0`, it rounds to 0.",
+          "fix": "Change the example to `round(sum([0.1, 0.2]), 2)` or update the expected output to 0."
+        },
+        {
+          "file": "docs/API.md",
+          "section": "round",
+          "problem": "Documentation states `round(value, digits = 2)` and that it keeps two decimal digits by default, but code defaults to 0.",
+          "fix": "Update documentation to `round(value, digits = 0)` and state it defaults to whole numbers."
+        },
+        {
+          "file": "docs/API.md",
+          "section": "round",
+          "problem": "Example `round(3.14159)` expects `3.14`, but with default `digits = 0`, it returns `3`.",
+          "fix": "Update example to `round(3.14159, 2)` or change expected output to `3`."
+        }
+      ],
+      "summary": "Documentation and examples for `round()` are outdated, still reflecting the old default of 2 decimal places instead of the new default of 0.",
+      "cost_usd": 0.011884,
+      "tirion_session": "sess_4c354fd0ae9d99ec",
+      "commit": "4332d8ff117574fe6b59ca301a58fc02ae64aa1c",
+      "sonar": {
+        "status": "skipped"
+      },
+      "branch": "docs/after-PR-12",
+      "finishedAt": "2026-12-23T13:55:47.380Z"
+    }
+  },
+  "fixesUsed": 2,
+  "costUsdMicros": 20615,
+  "mainHead": "9d72a7c916db7eef775776c46277b61873df08a7",
+  "loop": {
+    "startedMs": 1798030463324,
+    "deadlineMs": 1798035863324,
+    "scale": 1,
+    "durationMin": 90,
+    "done": [
+      "PR-11",
+      "PR-12"
+    ],
+    "current": null,
+    "resumes": []
+  }
+}

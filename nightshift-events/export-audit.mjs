@@ -78,7 +78,7 @@ fs.writeFileSync(path.join(root, "README.txt"), [
   "supervisor/audit.jsonl     restarts, Gemini key switches and keep-awake, also hash-chained",
   "*.console.log              raw console output of each process (resume-N / auto-N = after a restart)",
   "pull-plug.log              when the pull-the-plug test killed the session, if it was run", "",
-  "Desks: issue-triage-desk, overnight-incident-watcher, docs-drift-fixer (Omega + Tirion),",
+  "Desks: issue-triage-desk, overnight-incident-watcher, docs-drift-fixer, sonar-fix-desk (Omega + Tirion),",
   "six-events (alerts, drift, prs, techdebt, deps, flaky: Omega collects, Tirion reviews).", "",
 ].join("\n"));
 

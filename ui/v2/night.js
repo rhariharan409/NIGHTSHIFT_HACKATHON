@@ -31,7 +31,7 @@ async function renderNight() {
     <div style="margin-bottom: 24px;">
       <div class="eyebrow">Night Session</div>
       <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 8px;">Six-hour night shift</h1>
-      <p style="color: var(--muted);">All 9 events run together: three Omega + Tirion desks and the six-source shift. Every action is written to a hash-chained audit log.</p>
+      <p style="color: var(--muted);">All 10 events run together: four Omega + Tirion desks (one of them fixes the real SonarQube issues on main) and the six-source shift. Every action is written to a hash-chained audit log.</p>
     </div>
 
     <div class="panel">
@@ -141,7 +141,7 @@ async function refreshNight() {
   }
 
   const q = st.stamp ? `stamp=${encodeURIComponent(st.stamp)}` : '';
-  const desks = ['issue-triage-desk', 'overnight-incident-watcher', 'docs-drift-fixer', 'six-events'];
+  const desks = ['issue-triage-desk', 'overnight-incident-watcher', 'docs-drift-fixer', 'sonar-fix-desk', 'six-events'];
   document.getElementById('nsDownloads').innerHTML = st.stamp ? `
     <a class="btn btn-primary" href="/api/night/download?${q}&file=zip">Download full audit package (.zip, verified)</a>
     <span style="color:var(--muted); margin-left:10px; font-size:0.85rem;">Every audit log + timeline + summary + VERIFY.txt + SHA-256 manifest. Works while the session runs, too.</span>
@@ -228,7 +228,7 @@ async function drawTools(refresh) {
   if (r.error) { el.innerHTML = `<div class="panel">${esc(r.error)}</div>`; return; }
   const T = r.totals, q = `stamp=${encodeURIComponent(r.stamp)}`;
   const box = (label, value, sub) => `<div class="stat-box"><div class="stat-label">${label}</div><div class="stat-value">${value}</div>${sub ? `<div style="color:var(--muted); font-size:0.8rem; margin-top:4px;">${sub}</div>` : ''}</div>`;
-  const desks = ['issue-triage-desk', 'overnight-incident-watcher', 'docs-drift-fixer', 'six-events'];
+  const desks = ['issue-triage-desk', 'overnight-incident-watcher', 'docs-drift-fixer', 'sonar-fix-desk', 'six-events'];
   const kv = (o) => Object.entries(o || {}).map(([k, v]) => `${esc(k)} <b>${v}</b>`).join(' · ') || '-';
   el.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -268,7 +268,7 @@ async function drawTools(refresh) {
 // data as the Night Session page, for this event only, refreshed every 3 s.
 const LIVE = { timer: null, id: null };
 const LIVE_SOURCES = ['alerts', 'drift', 'prs', 'techdebt', 'deps', 'flaky'];
-const LIVE_LABEL = { 'issue-triage-desk': 'TRIAGE', 'overnight-incident-watcher': 'INCIDENT', 'docs-drift-fixer': 'DOCS' };
+const LIVE_LABEL = { 'issue-triage-desk': 'TRIAGE', 'overnight-incident-watcher': 'INCIDENT', 'docs-drift-fixer': 'DOCS', 'sonar-fix-desk': 'SONAR' };
 function isLiveEvent(id) { return id in LIVE_LABEL || LIVE_SOURCES.includes(id); }
 function stopLiveTimer() { if (LIVE.timer) { clearInterval(LIVE.timer); LIVE.timer = null; } }
 window.addEventListener('hashchange', () => { if (location.hash !== '#/s/' + LIVE.id) stopLiveTimer(); });

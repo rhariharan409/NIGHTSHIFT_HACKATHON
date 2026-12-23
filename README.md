@@ -8,7 +8,7 @@ nothing merges until the quality gate passes. Every action goes into a
 hash-chained audit log. If the process is killed mid-job, it carries on from
 its last checkpoint.
 
-## The nine overnight events
+## The ten overnight events
 
 | # | Event | Omega's job | Tirion's job | What has to pass before a change is kept |
 |---|---|---|---|---|
@@ -21,8 +21,11 @@ its last checkpoint.
 | 7 | Tech debt night crew | read the code and the **open SonarQube issues** | review / fix the safe ones | typecheck + tests, gate stays green |
 | 8 | Dependency night watch | classify outdated / vulnerable packages | apply safe patch and minor updates | typecheck + tests |
 | 9 | Flaky test hunter | rerun tests, find the random failures | fix the root cause | 10 passing runs in a row |
+| 10 | SonarQube fix desk (this repository) | read each open SonarQube issue on `main` and the code around it, decide if it is safe to fix unattended, write the plan | fix it on its own branch | only that file changed, typecheck + tests, then a pull request that is **merged only if SonarQube's quality gate passes on it** |
 
-Events 1-3 are the desks in [`nightshift-events/`](nightshift-events/README.md). Events 4-9 are the six sources of the shift app in `shift/`.
+Events 1-3 and 10 are the desks in [`nightshift-events/`](nightshift-events/README.md). Events 4-9 are the six sources of the shift app in `shift/`.
+
+The SonarQube fix desk works on this real repository: every code change in its pull requests is written by Tirion, picked and planned by an Omega agent, and merged by the desk only after SonarQube Cloud passes the pull request. It uses the GitHub login git already has on the machine (never logged).
 
 ## Run the night (Windows, PowerShell)
 
@@ -30,7 +33,7 @@ Events 1-3 are the desks in [`nightshift-events/`](nightshift-events/README.md).
 npm ci
 cd nightshift-events
 .\preflight.ps1                        # Gemini quota, Tirion and Omega check
-.\start-nightshift.ps1 -Minutes 360    # 6-hour night: all 9 events + supervisor + live audit window
+.\start-nightshift.ps1 -Minutes 360    # 6-hour night: all 10 events + supervisor + live audit window
 .\nightshift-status.ps1                # what is running
 .\start-ui.ps1                         # dashboard at http://127.0.0.1:4000 (this machine only)
 .\stop-nightshift.ps1                  # stop early
