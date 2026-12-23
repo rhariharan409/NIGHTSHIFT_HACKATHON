@@ -367,7 +367,7 @@
     </div>
   </main>
 
-  <div id="backdrop" class="panel-backdrop" onclick="closePanel()"></div>
+  <div id="backdrop" class="panel-backdrop" role="button" tabindex="0" onclick="closePanel()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); closePanel(); }"></div>
   <aside id="sidePanel" class="side-panel" aria-hidden="true">
     <div class="panel-header">
       <div>
