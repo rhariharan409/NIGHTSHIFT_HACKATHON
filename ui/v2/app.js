@@ -401,7 +401,7 @@ async function loadStatsAndAudit(id) {
       const timeStr = ev.timestamp || ev.time;
       if (timeStr) {
         const t = new Date(timeStr).getTime();
-        if (!isNaN(t) && (!latestTime || t > latestTime)) {
+        if (!Number.isNaN(t) && (!latestTime || t > latestTime)) {
           latestTime = t;
         }
       }
