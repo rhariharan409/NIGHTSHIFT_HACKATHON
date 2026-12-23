@@ -32,7 +32,7 @@ export async function docCheck(repo, tag = "check") {
       const names = [...code.matchAll(/import\s*\{([^}]*)\}\s*from\s*["']mathkit["']/g)].flatMap((m) => m[1].split(",").map((s) => s.trim()).filter(Boolean));
       for (const n of names) if (!exportsList.includes(n)) problems.push({ kind: "example_imports_missing_export", name: n, file });
       for (const line of code.split("\n")) {
-        const m = line.match(/^(.*?)\s*\/\/\s*=>\s*(.+)$/);
+        const m = line.match(/^([^\/]*)\s*\/\/\s*=>\s*(.+)$/);
         if (m && !/^\s*import\b/.test(m[1])) checks.push({ file, expr: m[1].trim(), expected: m[2].trim(), names });
       }
     }
