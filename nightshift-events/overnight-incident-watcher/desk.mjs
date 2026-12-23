@@ -13,16 +13,17 @@ const { readJson, writeText, sha256, nowIso, clip } = core;
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const config = core.deskConfig(path.join(ROOT, "config.json"));
 const args = core.commonArgs(config);
-const { runId, RUN, ARTIFACTS, OMEGA_WORK } = core.createRun(ROOT, args.kind);
+const { runId, RUN, ARTIFACTS, OMEGA_WORK, resumed } = core.createRun(ROOT, args.kind, { resume: args.resume });
 const SANDBOX = path.join(RUN, "orderapi");
 const LOG = path.join(RUN, "logs", "orderapi.log");
 const NOTES = path.join(RUN, "notes");
 const git = core.gitIn(SANDBOX);
 const audit = core.createAudit(path.join(RUN, "audit.jsonl"), runId);
-const pool = core.createModelPool(audit);
+const pool = core.createModelPool(audit, path.join(RUN, "model-bench.json"));
 const sonar = core.sonarSettings(config);
-const state = { desk: "overnight-incident-watcher", runId, startedAt: nowIso(), logOffset: 0, logLines: 0, errorLines: 0, incidents: {}, fixesUsed: 0, costUsdMicros: 0 };
+const state = { desk: "overnight-incident-watcher", runId, startedAt: nowIso(), logOffset: 0, logLines: 0, errorLines: 0, incidents: {}, fixesUsed: 0, costUsdMicros: 0, lastBurstDone: null, loop: {} };
 const approvals = [];
+if (resumed) core.loadState(RUN, state, { "approvals.json": approvals });
 const saveState = () => {
   writeText(path.join(RUN, "state.json"), JSON.stringify(state, null, 2));
   writeText(path.join(RUN, "approvals.json"), JSON.stringify(approvals, null, 2));
@@ -183,6 +184,7 @@ async function onBurst(burst, { deadline }) {
       await openIncident(sig, group, deadline);
     }
   }
+  state.lastBurstDone = burst.id;
   saveState(); writeReport();
 }
 
@@ -206,18 +208,32 @@ async function main() {
   core.fitFeed(args, feed);
   const omegaVer = await core.run(process.execPath, [config.omega.launcher, "--version"], { timeoutMs: 30000 });
   const tirionVer = await core.run(config.tirion.exe, ["--version"], { timeoutMs: 30000 });
-  audit("desk", "desk.start", { desk: "overnight-incident-watcher", pid: process.pid, ...args, feed_items: feed.length,
+  audit("desk", "desk.start", { desk: "overnight-incident-watcher", pid: process.pid, resumed, ...args, feed_items: feed.length,
     omega: omegaVer.stdout.trim(), omega_models: config.omega.models, tirion: tirionVer.stdout.trim(), tirion_models: config.tirion.models,
     sonar: { host: sonar.hostUrl, project: sonar.projectKey || null, token_present: !!sonar.token }, logs: "simulated orderapi traffic" });
-  const baseline = await core.makeSandbox(path.join(ROOT, "template", "orderapi"), SANDBOX);
-  writeText(LOG, "");
+  const { baseline, reused } = await core.ensureSandbox(path.join(ROOT, "template", "orderapi"), SANDBOX, resumed);
+  if (!reused || !fs.existsSync(LOG)) { writeText(LOG, ""); state.logOffset = 0; }
   fs.mkdirSync(NOTES, { recursive: true });
-  audit("desk", "desk.sandbox_ready", { path: SANDBOX, baseline_commit: baseline, log: LOG });
+  audit("desk", "desk.sandbox_ready", { path: SANDBOX, baseline_commit: baseline, log: LOG, reused, log_offset: state.logOffset });
   saveState(); writeReport();
   await core.feedLoop({ root: ROOT, feed, audit, label: "id", durationMin: args.durationMin, scale: args.scale, maxItems: args.maxItems,
     exitWhenIdle: args.exitWhenIdle, heartbeatMin: args.heartbeatMin, pollSec: args.pollSec, handle: onBurst,
     heartbeat: () => ({ incidents: Object.keys(state.incidents).length, awaiting_approval: approvals.length, tirion_cost_usd: state.costUsdMicros / 1e6 }),
-    onStop: async () => { saveState(); writeReport(true); } });
+    onStop: async () => { saveState(); writeReport(true); },
+    checkpoint: state.loop, save: saveState,
+    // A burst cut off mid-way: if it had finished, keep it. Otherwise cut the
+    // log back to where we had read it, drop the branches of incidents opened
+    // during that burst, put the sandbox back on main, and replay the burst.
+    onInterrupted: async (id) => {
+      if (state.lastBurstDone === id) return { alreadyDone: true };
+      const size = fs.existsSync(LOG) ? fs.statSync(LOG).size : 0;
+      if (size > state.logOffset) fs.truncateSync(LOG, state.logOffset);
+      const known = Object.keys(state.incidents).length;
+      const stray = (await git(["branch", "--list", "incident/*", "--format=%(refname:short)"])).stdout.split("\n").map((b) => b.trim())
+        .filter((b) => b && Number(b.replace(/\D/g, "")) > known);
+      const r = await core.recoverSandbox(git, { branches: stray, cleanPaths: ["src", "test"] });
+      return { ...r, log_truncated_bytes: Math.max(0, size - state.logOffset) };
+    } });
   audit("desk", "desk.finish", { incidents: Object.keys(state.incidents).length, awaiting_approval: approvals.length, tirion_cost_usd: state.costUsdMicros / 1e6 });
   saveState(); writeReport(true);
   const incs = Object.values(state.incidents);

@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Night Shift Control Center</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --idle: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--card-border);
+      background: var(--card-bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    h1 { font-size: 1.5rem; font-weight: 600; }
+    .subtitle { color: var(--text-muted); font-size: 0.875rem; }
+
+    .top-controls {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: rgba(0,0,0,0.2);
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+    }
+    .control-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .control-group input {
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 4px 8px;
+      border-radius: 4px;
+      width: 60px;
+    }
+    
+    main {
+      flex: 1;
+      padding: 32px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .progress-container {
+      width: 100%;
+      background: var(--card-border);
+      height: 6px;
+      border-radius: 3px;
+      margin-top: 12px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    @media (min-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 20px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .card:hover, .card:focus {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      outline: none;
+    }
+    
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--idle);
+      display: inline-block;
+    }
+    .status-dot.idle { background: var(--idle); }
+    .status-dot.running { background: var(--warning); animation: pulse 1.5s infinite; }
+    .status-dot.done { background: var(--success); }
+    .status-dot.failed { background: var(--danger); }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.4; }
+      100% { opacity: 1; }
+    }
+
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-bottom: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--card-border);
+      padding-top: 12px;
+    }
+
+    /* Side Panel */
+    .panel-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+    .panel-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    .side-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100%;
+      max-width: 650px;
+      height: 100vh;
+      background: var(--card-bg);
+      border-left: 1px solid var(--card-border);
+      box-shadow: -4px 0 24px rgba(0,0,0,0.5);
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 101;
+      display: flex;
+      flex-direction: column;
+    }
+    .side-panel.open {
+      transform: translateX(0);
+    }
+    
+    .panel-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .panel-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 4px; }
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    .close-btn:hover { color: var(--text); }
+
+    /* Tabs */
+    .panel-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--card-border);
+      background: rgba(0,0,0,0.2);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-weight: 500;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: var(--card-bg);
+    }
+    
+    .panel-body {
+      padding: 24px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-content {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .tab-content.active {
+      display: flex;
+    }
+    
+    .error-banner {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      display: none;
+    }
+    .error-banner.show { display: block; }
+    
+    .actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn.apply { background: #d9534f; }
+    .btn.apply:hover { background: #c9302c; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .output-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 250px;
+    }
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+    pre {
+      background: #090d16;
+      color: #38bdf8;
+      padding: 16px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      overflow-y: auto;
+      flex: 1;
+      white-space: pre-wrap;
+      word-break: break-all;
+      border: 1px solid var(--card-border);
+    }
+
+    /* Markdown report styling */
+    .report-view {
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+    .report-view h1 { font-size: 1.4rem; margin: 16px 0 8px; color: var(--text); }
+    .report-view h2 { font-size: 1.2rem; margin: 14px 0 6px; color: var(--text); }
+    .report-view h3 { font-size: 1.05rem; margin: 12px 0 4px; color: var(--text); }
+    .report-view p { margin-bottom: 10px; color: var(--text-muted); }
+    .report-view ul { margin-left: 20px; margin-bottom: 10px; color: var(--text-muted); }
+    .report-view li { margin-bottom: 4px; }
+    .report-view pre { background: #090d16; padding: 12px; border-radius: 6px; overflow-x: auto; margin-bottom: 10px; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Night Shift Control Center</h1>
+      <div class="subtitle">Scenarios & Desks Operations Dashboard</div>
+    </div>
+    <div class="top-controls">
+      <button class="btn" onclick="runAllDemo()">Run all (demo)</button>
+      <div class="control-group">
+        <span>Mins:</span>
+        <input type="number" id="shiftMinutes" value="5" min="1" max="1440">
+      </div>
+      <div class="control-group">
+        <span>Interval (s):</span>
+        <input type="number" id="shiftInterval" value="30" min="5" max="3600">
+      </div>
+      <button id="shiftStartBtn" class="btn" onclick="startShift()">Start shift</button>
+      <button id="shiftStopBtn" class="btn apply" onclick="stopShift()" style="display:none;">Stop shift</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="shiftProgressContainer" class="progress-container">
+      <div id="shiftProgressBar" class="progress-bar"></div>
+    </div>
+    <div id="shiftStatusText" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; margin-bottom: 20px;"></div>
+
+    <div id="grid" class="grid" tabindex="0" aria-label="Scenarios grid">
+      <!-- Cards rendered here -->
+    </div>
+  </main>
+
+  <div id="backdrop" class="panel-backdrop" onclick="closePanel()"></div>
+  <aside id="sidePanel" class="side-panel" aria-hidden="true">
+    <div class="panel-header">
+      <div>
+        <div id="panelTitle" class="panel-title">Scenario Details</div>
+        <div id="panelDesc" class="subtitle">Description</div>
+      </div>
+      <button class="close-btn" onclick="closePanel()" aria-label="Close panel">&times;</button>
+    </div>
+
+    <div class="panel-tabs" id="panelTabsContainer">
+      <button class="tab-btn active" onclick="switchTab('output')">Live Output</button>
+      <button class="tab-btn" onclick="switchTab('report')">Report</button>
+      <button class="tab-btn" onclick="switchTab('audit')">Audit Trail</button>
+      <button id="tabBtnFix" class="tab-btn" onclick="switchTab('fix')" style="display:none;">Fix</button>
+    </div>
+
+    <div class="panel-body">
+      <div id="errorBanner" class="error-banner"></div>
+      
+      <!-- TAB 1: OUTPUT -->
+      <div id="tab-output" class="tab-content active">
+        <div class="actions">
+          <button id="runDryBtn" class="btn" onclick="runSelected('dry')">Run (demo)</button>
+        </div>
+        <div class="output-container">
+          <div class="output-header">
+            <span>Live output</span>
+            <button class="btn" style="padding: 4px 10px; font-size: 0.75rem;" onclick="copyOutput()">Copy output</button>
+          </div>
+          <pre id="outputPre">Click "Run (demo)" to start execution.</pre>
+        </div>
+      </div>
+
+      <!-- TAB 2: FIX -->
+      <div id="tab-fix" class="tab-content">
+        <p style="color:var(--text-muted); font-size:0.875rem;">Fix remediation tools for this scenario:</p>
+        <div class="actions">
+          <button class="btn" onclick="runSelected('dry')">Dry run</button>
+          <button class="btn apply" onclick="applyFixWithConfirm()">Apply fix</button>
+        </div>
+        <div class="output-container">
+          <div class="output-header">
+            <span>Fix output</span>
+          </div>
+          <pre id="fixOutputPre">Ready to apply fix.</pre>
+        </div>
+      </div>
+
+      <!-- TAB 3: REPORT -->
+      <div id="tab-report" class="tab-content report-view">
+        <p>Loading report...</p>
+      </div>
+
+      <!-- TAB 4: AUDIT TRAIL -->
+      <div id="tab-audit" class="tab-content">
+        <p>Loading audit trail...</p>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    let scenarios = [];
+    let stateMap = {};
+    let currentScenarioId = null;
+    let activeEventSource = null;
+    let shiftPollInterval = null;
+
+    async function fetchScenarios() {
+      const grid = document.getElementById('grid');
+      try {
+        const res = await fetch('/api/scenarios');
+        const data = await res.json();
+        if (!Array.isArray(data)) {
+          throw new Error("Response is not a valid JSON array");
+        }
+        scenarios = data;
+        if (scenarios.length === 0) {
+          if (grid) {
+            grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 24px; background: rgba(245,158,11,0.15); border: 1px solid var(--warning); border-radius: 8px; color: #fde68a; text-align: center;">No scenarios found.</div>`;
+          }
+          return;
+        }
+        scenarios.forEach(s => {
+          if (!stateMap[s.id]) {
+            stateMap[s.id] = { status: 'idle', lastRun: 'Never', output: '' };
+          }
+        });
+        renderGrid();
+      } catch (err) {
+        console.error("Failed to load scenarios", err);
+        if (grid) {
+          grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 24px; background: rgba(239,68,68,0.15); border: 1px solid var(--danger); border-radius: 8px; color: #fca5a5; text-align: center;">Failed to load scenarios: ${escapeHtml(err.message)}</div>`;
+        }
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('grid');
+      if (!grid) return;
+      if (!Array.isArray(scenarios) || scenarios.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 24px; background: rgba(245,158,11,0.15); border: 1px solid var(--warning); border-radius: 8px; color: #fde68a; text-align: center;">No scenarios found.</div>`;
+        return;
+      }
+      grid.innerHTML = scenarios.map(s => {
+        const st = stateMap[s.id] || { status: 'idle', lastRun: 'Never' };
+        return `
+          <div class="card" tabindex="0" role="button" aria-label="${escapeHtml(s.title)}" onclick="openPanel('${s.id}')" onkeydown="if(event.key==='Enter')openPanel('${s.id}')">
+            <div>
+              <div class="card-header">
+                <span class="card-title">${escapeHtml(s.title)}</span>
+                <span class="status-dot ${st.status}" title="Status: ${st.status}"></span>
+              </div>
+              <div class="card-desc">${escapeHtml(s.description)}</div>
+            </div>
+            <div class="card-footer">
+              <span>ID: ${escapeHtml(s.id)}</span>
+              <span>Last run: ${escapeHtml(st.lastRun)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+      if (tabName === 'output') {
+        document.querySelector('.panel-tabs button:nth-child(1)').classList.add('active');
+        document.getElementById('tab-output').classList.add('active');
+      } else if (tabName === 'fix') {
+        document.getElementById('tabBtnFix').classList.add('active');
+        document.getElementById('tab-fix').classList.add('active');
+      } else if (tabName === 'report') {
+        const btn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick')?.includes('report'));
+        if (btn) btn.classList.add('active');
+        document.getElementById('tab-report').classList.add('active');
+        loadReport(currentScenarioId);
+      } else if (tabName === 'audit') {
+        const btn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick')?.includes('audit'));
+        if (btn) btn.classList.add('active');
+        document.getElementById('tab-audit').classList.add('active');
+        loadAuditTrail(currentScenarioId);
+      }
+    }
+
+    async function loadReport(id) {
+      const reportDiv = document.getElementById('tab-report');
+      reportDiv.innerHTML = '<p>Loading report...</p>';
+      try {
+        const res = await fetch('/api/report/' + id);
+        const text = await res.text();
+        reportDiv.innerHTML = renderMarkdown(text);
+      } catch (err) {
+        reportDiv.innerHTML = `<p style="color:var(--danger)">Failed to load report: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function loadAuditTrail(id) {
+      const auditDiv = document.getElementById('tab-audit');
+      auditDiv.innerHTML = '<p>Loading audit trail...</p>';
+      try {
+        const res = await fetch('/api/audit/' + id);
+        const events = await res.json();
+        if (!events.length) {
+          auditDiv.innerHTML = '<p style="color:var(--text-muted)">No audit events found for this scenario.</p>';
+          return;
+        }
+        auditDiv.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            ${events.map(ev => {
+              const time = ev.timestamp || ev.time || 'N/A';
+              const agent = ev.agentId || 'unknown';
+              const action = ev.actionType || 'action';
+              const status = ev.status || (ev.error ? 'failed' : 'success');
+              const isFailed = status === 'failed' || status === 'error' || ev.error;
+              const duration = ev.durationMs !== undefined ? `${ev.durationMs}ms` : '';
+              return `
+                <div style="background:var(--bg); border:1px solid var(--card-border); padding:12px; border-radius:6px; border-left: 4px solid ${isFailed ? 'var(--danger)' : 'var(--success)'};">
+                  <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">
+                    <span>${escapeHtml(time)}</span>
+                    <span>${escapeHtml(duration)}</span>
+                  </div>
+                  <div style="font-weight:600; font-size:0.9rem; margin-bottom:4px; color:${isFailed ? 'var(--danger)' : 'var(--text)'};">
+                    [${escapeHtml(agent)}] ${escapeHtml(action)}
+                  </div>
+                  <div style="font-size:0.8rem; display:flex; gap:8px; align-items:center;">
+                    <span style="padding:2px 6px; border-radius:4px; font-size:0.7rem; background:${isFailed ? 'rgba(239,68,68,0.2)' : 'rgba(34,197,94,0.2)'}; color:${isFailed ? '#fca5a5' : '#86efac'}">
+                      ${escapeHtml(status)}
+                    </span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } catch (err) {
+        auditDiv.innerHTML = `<p style="color:var(--danger)">Failed to load audit trail: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    function renderMarkdown(md) {
+      if (!md) return '<p>No report content available.</p>';
+      const lines = md.split('\n');
+      let html = '';
+      let inCode = false;
+      let inList = false;
+
+      for (let line of lines) {
+        if (line.startsWith('```')) {
+          if (inCode) {
+            html += '</code></pre>';
+            inCode = false;
+          } else {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += '<pre><code>';
+            inCode = true;
+          }
+          continue;
+        }
+        if (inCode) {
+          html += escapeHtml(line) + '\n';
+          continue;
+        }
+        if (line.startsWith('# ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h1>${escapeHtml(line.slice(2))}</h1>`;
+          continue;
+        }
+        if (line.startsWith('## ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h2>${escapeHtml(line.slice(3))}</h2>`;
+          continue;
+        }
+        if (line.startsWith('### ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h3>${escapeHtml(line.slice(4))}</h3>`;
+          continue;
+        }
+        if (line.startsWith('- ') || line.startsWith('* ')) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${escapeHtml(line.slice(2))}</li>`;
+          continue;
+        }
+        if (inList && !line.trim()) {
+          html += '</ul>';
+          inList = false;
+          continue;
+        }
+        if (!line.trim()) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += '<br>';
+          continue;
+        }
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<p>${escapeHtml(line)}</p>`;
+      }
+      if (inCode) html += '</code></pre>';
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function openPanel(id) {
+      currentScenarioId = id;
+      const s = scenarios.find(item => item.id === id);
+      if (!s) return;
+
+      document.getElementById('panelTitle').textContent = s.title;
+      document.getElementById('panelDesc').textContent = s.description;
+      
+      const tabFix = document.getElementById('tabBtnFix');
+      if (s.hasFix) {
+        tabFix.style.display = 'block';
+      } else {
+        tabFix.style.display = 'none';
+      }
+
+      const st = stateMap[id];
+      document.getElementById('outputPre').textContent = st.output || 'Ready to run.';
+      document.getElementById('fixOutputPre').textContent = st.output || 'Ready to apply fix.';
+      hideError();
+
+      switchTab('output');
+
+      document.getElementById('backdrop').classList.add('open');
+      document.getElementById('sidePanel').classList.add('open');
+      document.getElementById('sidePanel').setAttribute('aria-hidden', 'false');
+    }
+
+    function closePanel() {
+      document.getElementById('backdrop').classList.remove('open');
+      document.getElementById('sidePanel').classList.remove('open');
+      document.getElementById('sidePanel').setAttribute('aria-hidden', 'true');
+      if (activeEventSource) {
+        activeEventSource.close();
+        activeEventSource = null;
+      }
+    }
+
+    function showError(msg) {
+      const banner = document.getElementById('errorBanner');
+      banner.textContent = msg;
+      banner.classList.add('show');
+    }
+
+    function hideError() {
+      const banner = document.getElementById('errorBanner');
+      banner.textContent = '';
+      banner.classList.remove('show');
+    }
+
+    async function runSelected(mode) {
+      if (!currentScenarioId) return;
+      if (activeEventSource) {
+        activeEventSource.close();
+        activeEventSource = null;
+      }
+
+      hideError();
+      const st = stateMap[currentScenarioId];
+      st.status = 'running';
+      st.lastRun = new Date().toLocaleTimeString();
+      st.output = `Starting run (mode: ${mode})...\n`;
+      renderGrid();
+      
+      document.getElementById('outputPre').textContent = st.output;
+      document.getElementById('fixOutputPre').textContent = st.output;
+
+      const headers = { 'Content-Type': 'application/json', 'X-Nightshift': '1' };
+      if (mode === 'apply') {
+        headers['X-Confirm'] = 'yes';
+      }
+
+      try {
+        const res = await fetch('/api/run/' + currentScenarioId, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ mode })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          const errMsg = errData.error || res.statusText;
+          st.status = 'failed';
+          st.output += `\nError: ${errMsg}\n`;
+          document.getElementById('outputPre').textContent = st.output;
+          document.getElementById('fixOutputPre').textContent = st.output;
+          showError(errMsg);
+          renderGrid();
+          return;
+        }
+
+        const data = await res.json();
+        activeEventSource = new EventSource('/api/stream/' + data.runId);
+
+        activeEventSource.onmessage = (event) => {
+          if (event.data === '[DONE]') {
+            st.status = 'done';
+            st.output += '\n--- Completed ---\n';
+            renderGrid();
+            activeEventSource.close();
+            activeEventSource = null;
+            return;
+          }
+          try {
+            const parsed = JSON.parse(event.data);
+            st.output += parsed.text;
+            const pre1 = document.getElementById('outputPre');
+            const pre2 = document.getElementById('fixOutputPre');
+            pre1.textContent = st.output;
+            pre2.textContent = st.output;
+            pre1.scrollTop = pre1.scrollHeight;
+            pre2.scrollTop = pre2.scrollHeight;
+          } catch {
+            st.output += event.data;
+            const pre1 = document.getElementById('outputPre');
+            const pre2 = document.getElementById('fixOutputPre');
+            pre1.textContent = st.output;
+            pre2.textContent = st.output;
+            pre1.scrollTop = pre1.scrollHeight;
+            pre2.scrollTop = pre2.scrollHeight;
+          }
+        };
+
+        activeEventSource.onerror = () => {
+          st.status = 'failed';
+          st.output += '\n[Stream error or disconnected]\n';
+          showError('Stream connection error.');
+          renderGrid();
+          activeEventSource.close();
+          activeEventSource = null;
+        };
+
+      } catch (err) {
+        st.status = 'failed';
+        st.output += `\nNetwork Error: ${err.message}\n`;
+        showError(err.message);
+        document.getElementById('outputPre').textContent = st.output;
+        document.getElementById('fixOutputPre').textContent = st.output;
+        renderGrid();
+      }
+    }
+
+    async function applyFixWithConfirm() {
+      const s = scenarios.find(item => item.id === currentScenarioId);
+      const targetFile = s?.targetFile || 'the target file';
+      const confirmed = confirm(`Apply fix to ${targetFile}? This will modify the file.`);
+      if (!confirmed) return;
+      await runSelected('apply');
+    }
+
+    async function runAllDemo() {
+      for (const s of scenarios) {
+        try {
+          await fetch('/api/run/' + s.id, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Nightshift': '1' },
+            body: JSON.stringify({ mode: 'dry' })
+          });
+        } catch {}
+      }
+      alert('Triggered demo dry run for all scenarios.');
+    }
+
+    async function startShift() {
+      const minutes = document.getElementById('shiftMinutes').value;
+      const intervalSeconds = document.getElementById('shiftInterval').value;
+
+      try {
+        const res = await fetch('/api/shift/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Nightshift': '1' },
+          body: JSON.stringify({ minutes, intervalSeconds, id: 'all' })
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          alert('Failed to start shift: ' + (err.error || res.statusText));
+          return;
+        }
+
+        document.getElementById('shiftStartBtn').style.display = 'none';
+        document.getElementById('shiftStopBtn').style.display = 'inline-block';
+        document.getElementById('shiftProgressContainer').style.display = 'block';
+
+        if (shiftPollInterval) clearInterval(shiftPollInterval);
+        shiftPollInterval = setInterval(pollShiftStatus, 2000);
+      } catch (err) {
+        alert('Error starting shift: ' + err.message);
+      }
+    }
+
+    async function stopShift() {
+      try {
+        await fetch('/api/shift/stop', { method: 'POST', headers: { 'X-Nightshift': '1' } });
+        if (shiftPollInterval) clearInterval(shiftPollInterval);
+        document.getElementById('shiftStartBtn').style.display = 'inline-block';
+        document.getElementById('shiftStopBtn').style.display = 'none';
+        document.getElementById('shiftProgressContainer').style.display = 'none';
+        document.getElementById('shiftStatusText').textContent = 'Shift stopped.';
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function pollShiftStatus() {
+      try {
+        const res = await fetch('/api/shift/status');
+        const data = await res.json();
+        const minutes = Number(document.getElementById('shiftMinutes').value) || 5;
+        const totalMs = minutes * 60 * 1000;
+        const percent = Math.min(100, (data.elapsedMs / totalMs) * 100);
+
+        document.getElementById('shiftProgressBar').style.width = percent + '%';
+        document.getElementById('shiftStatusText').textContent = `Shift running... Elapsed: ${Math.floor(data.elapsedMs / 1000)}s | Cycles completed: ${data.cyclesDone}`;
+
+        if (!data.running) {
+          clearInterval(shiftPollInterval);
+          document.getElementById('shiftStartBtn').style.display = 'inline-block';
+          document.getElementById('shiftStopBtn').style.display = 'none';
+          document.getElementById('shiftStatusText').textContent += ' (Finished)';
+        }
+      } catch {}
+    }
+
+    function copyOutput() {
+      const text = document.getElementById('outputPre').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Output copied to clipboard');
+      }).catch(err => {
+        console.error('Failed to copy', err);
+      });
+    }
+
+    // Keyboard accessibility: ESC closes panel
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePanel();
+      }
+    });
+
+    fetchScenarios();
+  </script>
+</body>
+</html>

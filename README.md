@@ -1,5 +1,101 @@
 # Night Shift
 
+Night Shift is a crew of Omega agents that does recurring developer chores while
+the team sleeps. Omega agents find and triage the work and hand every code or
+docs change to Tirion. Tirion writes the change, and the change has to pass its
+own repro and tests before it is kept. Once SonarQube Cloud is configured,
+nothing merges until the quality gate passes. Every action goes into a
+hash-chained audit log. If the process is killed mid-job, it carries on from
+its last checkpoint.
+
+## The nine overnight events
+
+| # | Event | Omega's job | Tirion's job | What has to pass before a change is kept |
+|---|---|---|---|---|
+| 1 | Issue triage desk | label new issues, spot duplicates, write a repro | draft a fix for the simple bugs | repro + tests, SonarQube gate |
+| 2 | Overnight incident watcher | read log bursts, open incidents, write a note | draft a fix | repro + tests, SonarQube gate, human approval |
+| 3 | Docs drift fixer | after each merge, compare code with docs | rewrite the docs that no longer match | doc examples run, tests, SonarQube gate before merge |
+| 4 | Alerts triage | group noisy alerts | review / draft a runbook step | human review |
+| 5 | Deployment (config) drift | compare manifests with what runs | review the drift fix | human review |
+| 6 | Pull request babysitter | find PRs with failed checks | draft the fix guidance | CI + SonarQube on the PR |
+| 7 | Tech debt night crew | read the code and the **open SonarQube issues** | review / fix the safe ones | typecheck + tests, gate stays green |
+| 8 | Dependency night watch | classify outdated / vulnerable packages | apply safe patch and minor updates | typecheck + tests |
+| 9 | Flaky test hunter | rerun tests, find the random failures | fix the root cause | 10 passing runs in a row |
+
+Events 1-3 are the desks in [`nightshift-events/`](nightshift-events/README.md). Events 4-9 are the six sources of the shift app in `shift/`.
+
+## Run the night (Windows, PowerShell)
+
+```powershell
+npm ci
+cd nightshift-events
+.\preflight.ps1                        # Gemini quota, Tirion and Omega check
+.\start-nightshift.ps1 -Minutes 360    # 6-hour night: all 9 events + supervisor + live audit window
+.\nightshift-status.ps1                # what is running
+.\start-ui.ps1                         # dashboard at http://127.0.0.1:4000 (this machine only)
+.\stop-nightshift.ps1                  # stop early
+```
+
+The **supervisor** runs the night unattended. It restarts a crashed process
+from its checkpoint and switches to a spare Gemini key from
+`%USERPROFILE%\.nightshift\gemini-keys.txt` (add one with
+`.\add-gemini-key.ps1 -Pool`) when quota runs out. It keeps Windows awake and,
+at the end of the night, writes `MORNING-REPORT.md`, `TOOL-USAGE.md` and the
+submission zip `audit-logs\nightshift-audit-<session>.zip`.
+
+## Pull-the-plug test
+
+```powershell
+.\pull-plug.ps1            # hard-kill everything mid-job (no clean shutdown)
+.\resume-nightshift.ps1    # carry on from where each event stopped
+.\demo-pull-plug.ps1       # the same steps, narrated, for a recording
+node verify-session.mjs    # every audit chain intact, and what each event resumed from
+```
+
+On restart, each desk reopens its run and continues the same audit chain,
+recording `desk.resumed`. It skips the items it already finished and cleans up
+the half-done git branch of the item that was cut off. Only that item is
+redone, and saved Omega answers are reused. The original end time is kept. A
+log line torn by the kill is dropped and recorded as `audit.repaired`. The
+shift app resumes from its SQLite checkpoint.
+
+## Audit logs and reports
+
+Each session is stored in `nightshift-events/audit-logs/<session>/`:
+
+- `timeline.log`: all events in one stream.
+- One `audit.jsonl` hash chain per event.
+- `SUMMARY.md` and `MORNING-REPORT.md`: the handover, including what went wrong.
+- `TOOL-USAGE.md`: Omega calls by role, and Tirion sessions, tool calls, verification and cost.
+- `tirion-sessions/`: Tirion's own session transcripts.
+- The supervisor's own log.
+
+The zip adds `VERIFY.txt` and a SHA-256 manifest.
+
+## SonarQube Cloud
+
+- **Main branch:** the repository is analysed by SonarQube Cloud. The settings are in
+  `.sonarcloud.properties`. The deliberately broken sample projects the agents repair
+  are excluded from analysis; the event's quality gate itself is not changed.
+- **Agents read SonarQube:** set `SONAR_PROJECT` to the public project key. The tech
+  debt crew then reads the open SonarQube issues on `main`, and Tirion reviews the
+  safe ones.
+- **Gate before merge:** set `SONAR_TOKEN`, `SONAR_ORGANIZATION` and
+  `SONAR_PROJECT_KEY` to a separate sandbox project. The desks then scan each Tirion
+  change and refuse to merge it unless the gate is OK (`merge.blocked_by_sonar`).
+
+## How this was built
+
+- The team planned and reviewed everything.
+- Codex implemented the initial shift workflow.
+- Tirion contributed the PR failure guidance. At run time, Tirion writes every fix
+  and docs update and every review; each Tirion session is recorded in
+  `TOOL-USAGE.md` and `tirion-sessions/`.
+- Claude Code helped with the restart/resume support, the supervisor, the
+  dashboard integration and the reports.
+
+---
+
 The offline demo checks alerts, Kubernetes drift, PRs, technical debt, dependencies and flaky tests. Run it with Node 22.18+ and npm from this directory.
 
 ```powershell
@@ -42,7 +138,7 @@ The latest cycle is in `report.md`, with all snapshots in `history.md` and times
 
 For a reviewed patch, apply it and run the relevant tests locally. Create one commit directly on top of the expected revision. Preview with `npm run publish:reviewed -- --base BASE_SHA --commit FIX_SHA --pr 17` using full commit IDs. Omit `--pr 17` to create a draft reconciliation PR against the default branch. Adding `--approve` pushes the reviewed commit with a lease and requires Git write access. Opening a draft PR also requires GITHUB_TOKEN. Check CI and SonarQube for that revision before merging.
 
-Codex implemented the initial workflow. Tirion contributed PR failure guidance and runs the optional model reviews. The original generated Omega smoke project below uses `npm run smoke` and retains its separate scaffold release checks.
+See "How this was built" above. The original generated Omega smoke project below uses `npm run smoke` and retains its separate scaffold release checks.
 
 ## Original Omega scaffold
 

@@ -60,5 +60,42 @@ export async function techDebt(live: boolean): Promise<Finding[]> {
     const relPath = relative(process.cwd(), file).replaceAll("\\", "/");
     findings.push(parseTechDebtContent(content, relPath));
   }
-  return findings;
+  return [...findings, ...(await sonarIssues())];
+}
+
+interface SonarIssue {
+  key: string;
+  rule: string;
+  severity: string;
+  type: string;
+  component: string;
+  line?: number;
+  message: string;
+}
+
+// Open SonarCloud issues on main (public project: no token needed). Each one
+// becomes a finding, so Omega triages it and Tirion drafts the fix review.
+// Small code smells are marked safe; bugs, vulnerabilities and anything
+// MAJOR or above go to a human.
+export async function sonarIssues(): Promise<Finding[]> {
+  const project = process.env.SONAR_PROJECT;
+  if (!project) return [];
+  const query = new URLSearchParams({ componentKeys: project, branch: "main", resolved: "false", ps: "50" });
+  try {
+    const response = await fetch("https://sonarcloud.io/api/issues/search?" + query, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) return [];
+    const body = (await response.json()) as { issues?: SonarIssue[] };
+    return (body.issues ?? []).map((i) => {
+      const file = i.component.slice(i.component.indexOf(":") + 1);
+      const safe = i.type === "CODE_SMELL" && ["MINOR", "INFO"].includes(i.severity);
+      return {
+        key: JSON.stringify(["sonar", i.key]),
+        title: "SonarCloud " + i.rule + ": " + file + (i.line ? ":" + i.line : ""),
+        evidence: i.severity + " " + i.type + " - " + i.message,
+        action: safe ? "Safe to auto-fix" : "Needs human review",
+      };
+    });
+  } catch {
+    return [];
+  }
 }

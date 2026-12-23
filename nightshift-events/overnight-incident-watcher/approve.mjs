@@ -33,6 +33,12 @@ for (const a of pending) {
   let answer = "";
   while (!["yes", "no", "skip"].includes(answer)) answer = (await rl.question("Approve and merge into main? (yes / no / skip): ")).trim().toLowerCase();
   if (answer === "skip") continue;
+  if (answer === "yes" && !["OK", "skipped", "-"].includes(a.sonar)) {
+    // SonarCloud is configured and this fix did not pass its quality gate: no merge.
+    audit("human", "approval.blocked_by_sonar", { by: who, branch: a.branch, commit: a.commit, sonar_gate: a.sonar }, a.incident);
+    console.log(`Not merged: the SonarCloud quality gate for this fix is ${a.sonar}. Fix it and scan again first.`);
+    continue;
+  }
   if (answer === "yes") {
     if (!/^INC-\d+$/.test(a.incident) || a.branch !== "incident/" + a.incident || !/^[a-f0-9]{40}$/.test(a.commit)) throw new Error("Invalid approval target");
     const tip = await git(["rev-parse", "--verify", "refs/heads/" + a.branch]);
