@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
+import { existsSync } from "node:fs";
 
 const { values } = parseArgs({
   options: {
@@ -28,8 +29,13 @@ if (
 if (values.pr !== undefined && !/^[1-9]\d*$/.test(values.pr))
   throw Error("Invalid PR number");
 
+// Git from a fixed install location (GIT_EXE overrides), not a PATH lookup.
+const gitExe =
+  [process.env.GIT_EXE, "C:\\Program Files\\Git\\cmd\\git.exe", "/usr/bin/git"].find(
+    (p) => p && existsSync(p),
+  ) ?? "git";
 function git(...args: string[]) {
-  return execFileSync("git", args, { encoding: "utf8", timeout: 60000 }).trim();
+  return execFileSync(gitExe, args, { encoding: "utf8", timeout: 60000 }).trim();
 }
 async function github(path: string, body?: object) {
   const headers: Record<string, string> = {

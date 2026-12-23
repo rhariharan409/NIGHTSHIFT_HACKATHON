@@ -11,13 +11,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { deskDir, tirion as TIRION_BIN } from "./lib/paths.mjs";
+import { deskDir, tirion as TIRION_BIN, sessionFromArgs } from "./lib/paths.mjs";
 
 const NS = path.dirname(fileURLToPath(import.meta.url));
 const TIRION = TIRION_BIN;
-const stamp = process.argv.slice(2).find((a) => !a.startsWith("--")) || fs.readFileSync(path.join(NS, "audit-logs", "CURRENT"), "utf8").trim();
+const { stamp, dir: sessionDir } = sessionFromArgs();
 const doExport = !process.argv.includes("--no-export");
-const session = path.join(NS, "audit-logs", stamp);
+const session = sessionDir;
 const meta = JSON.parse(fs.readFileSync(path.join(session, "session.json"), "utf8").replace(/^\uFEFF/, ""));
 const DESKS = ["issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "six-events"];
 const tirion = (args) => { const r = spawnSync(TIRION, args, { encoding: "utf8", windowsHide: true, timeout: 120000, maxBuffer: 64 << 20 }); return { code: r.status, out: r.stdout ?? "", err: r.stderr ?? "" }; };

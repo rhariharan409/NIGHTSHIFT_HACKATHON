@@ -7,12 +7,10 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { deskDir } from "./lib/paths.mjs";
+import { deskDir, sessionFromArgs } from "./lib/paths.mjs";
 
 const NS = path.dirname(fileURLToPath(import.meta.url));
-const stamp = process.argv[2] || fs.readFileSync(path.join(NS, "audit-logs", "CURRENT"), "utf8").trim();
-if (!/^\d{8}-\d{6}$/.test(stamp)) throw new Error("Invalid session stamp");
-const session = path.join(NS, "audit-logs", stamp);
+const { stamp, dir: session } = sessionFromArgs();
 const meta = JSON.parse(fs.readFileSync(path.join(session, "session.json"), "utf8").replace(/^\uFEFF/, ""));
 const DESKS = ["issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "six-events"];
 
@@ -47,8 +45,8 @@ for (const desk of DESKS) {
 }
 const sup = chain(path.join(session, "supervisor", "audit.jsonl"));
 const all = Object.values(d).flatMap((x) => x.recs);
-const first = all.map((r) => r.ts).sort()[0];
-const last = all.map((r) => r.ts).sort().at(-1);
+const first = all.map((r) => r.ts).sort((a, b) => a.localeCompare(b))[0];
+const last = all.map((r) => r.ts).sort((a, b) => a.localeCompare(b)).at(-1);
 const hours = first && last ? ((Date.parse(last) - Date.parse(first)) / 3600000).toFixed(1) : "0";
 
 const T = d["issue-triage-desk"], I = d["overnight-incident-watcher"], D = d["docs-drift-fixer"], S = d["six-events"];

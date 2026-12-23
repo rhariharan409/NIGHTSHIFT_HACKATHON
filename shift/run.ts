@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, writeFileSync, renameSync, appendFileSync, existsSync, readFileSync, openSync, writeSync, fsyncSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { join, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { setTimeout as wait } from "node:timers/promises";
 import { collect, review } from "./agents.js";
@@ -35,19 +36,21 @@ if (
   throw Error("Invalid shift options");
 
 const mode = live ? "live" : "demo";
-const folder =
-  "runs/" +
-  [
+const runName = [
     mode,
     shift,
     selected.length === 1 ? selected[0] : "all",
     values.tirion ? "tirion" : "local",
   ].join("-");
+// The run folder must stay inside runs/: resolve it and check before any use.
+const runsRoot = resolve("runs");
+const folder = resolve(runsRoot, runName);
+if (!folder.startsWith(runsRoot + sep)) throw Error("Invalid shift folder");
 mkdirSync(folder, { recursive: true });
 // The OS releases this separate writer lock even after a forced stop.
-const lock = new DatabaseSync(folder + "/lock.sqlite");
+const lock = new DatabaseSync(join(folder, "lock.sqlite"));
 lock.exec("BEGIN EXCLUSIVE");
-const db = new DatabaseSync(folder + "/state.sqlite");
+const db = new DatabaseSync(join(folder, "state.sqlite"));
 db.exec(
   "CREATE TABLE IF NOT EXISTS steps (id TEXT PRIMARY KEY, data TEXT NOT NULL)",
 );
@@ -61,7 +64,7 @@ function read<T>(key: string): T | undefined {
 // desks: every record carries the hash of the one before, and is fsynced so a
 // power cut cannot lose it. A last line torn by an interruption is dropped and
 // recorded as audit.repaired; nothing earlier is ever touched.
-const runId = folder.slice(5);
+const runId = runName;
 // Windows can briefly lock a file another process is reading (EBUSY/EPERM):
 // retry for up to ~2 s instead of crashing the shift.
 function retry<T>(fn: () => T): T {
@@ -73,7 +76,7 @@ function retry<T>(fn: () => T): T {
     }
   }
 }
-const auditFile = folder + "/audit.jsonl";
+const auditFile = join(folder, "audit.jsonl");
 let seq = 0;
 let head = "GENESIS";
 let repaired: { dropped_bytes: number; kept_records?: number } | null = null;
@@ -100,7 +103,7 @@ function audit(actor: string, event: string, data: Record<string, unknown> = {},
 if (repaired) audit("desk", "audit.repaired", { ...repaired, note: "last line was cut off by an interruption; dropped so the chain stays intact" });
 function log(text: string, event = "shift.note", data: Record<string, unknown> = {}, ref: string | null = null, actor = "desk") {
   const line = new Date().toISOString() + " " + mode + " " + text;
-  retry(() => appendFileSync(folder + "/events.log", line + "\n"));
+  retry(() => appendFileSync(join(folder, "events.log"), line + "\n"));
   console.log(line);
   audit(actor, event, { text, ...data }, ref);
 }
@@ -237,14 +240,14 @@ while (true) {
     "All proposed changes require human review.",
     ...selected.map((s) => read<string>("report-" + s)),
   ].join("\n\n");
-  retry(() => writeFileSync(folder + "/report.tmp", report + "\n"));
-  retry(() => renameSync(folder + "/report.tmp", folder + "/report.md"));
-  retry(() => appendFileSync(folder + "/history.md", report + "\n\n---\n\n"));
-  log("report written " + folder + "/report.md", "report.written", { report_sha256: digest(report), remaining_min: Math.round((cycle.end - Date.now()) / 60000) });
+  retry(() => writeFileSync(join(folder, "report.tmp"), report + "\n"));
+  retry(() => renameSync(join(folder, "report.tmp"), join(folder, "report.md")));
+  retry(() => appendFileSync(join(folder, "history.md"), report + "\n\n---\n\n"));
+  log("report written runs/" + runName + "/report.md", "report.written", { report_sha256: digest(report), remaining_min: Math.round((cycle.end - Date.now()) / 60000) });
   if (Date.now() >= cycle.end) {
     db.prepare("DELETE FROM steps WHERE id='cycle'").run();
     log("shift finished", "desk.finish", { ok: !Object.values(cycle.done).includes(false), done: cycle.done });
-    writeFileSync(folder + "/result.json", JSON.stringify({ desk: "six-events", runId, ok: !Object.values(cycle.done).includes(false), sources: cycle.done }, null, 2));
+    writeFileSync(join(folder, "result.json"), JSON.stringify({ desk: "six-events", runId, ok: !Object.values(cycle.done).includes(false), sources: cycle.done }, null, 2));
     if (Object.values(cycle.done).includes(false)) process.exitCode = 1;
     break;
   }

@@ -13,6 +13,7 @@ const NS = ((up) => (fs.existsSync(path.join(up, "nightshift-events", "lib", "co
 // Six-source shift app: repository root, or six-events\ beside the desks locally.
 const SIX = fs.existsSync(path.join(NS, "six-events", "shift", "run.ts")) ? path.join(NS, "six-events") : path.resolve(NS, "..");
 import { handleNight } from "./night-api.mjs";
+const TSX = path.join(SIX, "node_modules", "tsx", "dist", "cli.mjs");
 
 const scenarios = [
   {
@@ -144,7 +145,9 @@ const server = http.createServer(async (req, res) => {
     const intervalSeconds = Number(data.intervalSeconds || 30);
 
     const allowedSources = ["techdebt", "deps", "flaky", "prs", "alerts", "drift", "all"];
-    if (!allowedSources.includes(source)) {
+    // Use the list's own string, not the request's.
+    const known = allowedSources.find((s) => s === source);
+    if (!known || !Number.isFinite(minutes) || !Number.isFinite(intervalSeconds)) {
       res.writeHead(400, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ error: "Invalid shift source" }));
       return;
@@ -156,17 +159,16 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const folder = "runs/live-ui-" + source + "-local";
+    const folder = "runs/live-ui-" + known + "-local";
     fs.mkdirSync(path.join(SIX, folder), { recursive: true });
 
-    const proc = spawn("npm", ["start", "--", "--live", "--source", source, "--minutes", String(minutes), "--interval", String(intervalSeconds), "--shift", "ui"], {
+    const proc = spawn(process.execPath, [TSX, "shift/run.ts", "--live", "--source", known, "--minutes", String(Math.trunc(minutes)), "--interval", String(Math.trunc(intervalSeconds)), "--shift", "ui"], {
       cwd: SIX,
-      shell: true,
       windowsHide: true
     });
 
     activeShiftProc = proc;
-    activeShiftInfo = { startTime: Date.now(), folder, source };
+    activeShiftInfo = { startTime: Date.now(), folder, source: known };
 
     proc.on("close", () => {
       activeShiftProc = null;
@@ -211,7 +213,9 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === "GET" && pathname.startsWith("/api/report/")) {
-    const id = pathname.slice("/api/report/".length);
+    // Only a known scenario id is used; the request text never reaches a path.
+    const id = scenarios.map((s) => s.id).find((s) => s === pathname.slice("/api/report/".length));
+    if (!id) { res.writeHead(404, { "Content-Type": "text/plain" }); res.end("Unknown scenario"); return; }
     let reportContent = null;
 
     const runId = lastRunByScenario.get(id);
@@ -456,7 +460,7 @@ const TECHDEBT_CACHE_TTL = 5000;
 
     if (!techDebtScanPromise) {
       techDebtScanPromise = new Promise((resolve, reject) => {
-        execFile("npm", ["run", "-s", "techdebt:scan"], { shell: true, cwd: SIX, maxBuffer: 10 * 1024 * 1024 }, (error, stdout, stderr) => {
+        execFile(process.execPath, [TSX, "shift/scenarios/techdebt-scan-cli.ts"], { cwd: SIX, maxBuffer: 10 * 1024 * 1024 }, (error, stdout, stderr) => {
           techDebtScanPromise = null;
           if (error) {
             reject(stderr || error.message);

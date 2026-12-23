@@ -37,7 +37,14 @@ const json = (res, code, body) => { res.writeHead(code, { "Content-Type": "appli
 const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, "utf8").replace(/^\uFEFF/, "")); } catch { return null; } };
 const alive = (pid) => { try { process.kill(Number(pid), 0); return true; } catch { return false; } };
 const current = () => { try { return fs.readFileSync(path.join(LOGS, "CURRENT"), "utf8").trim(); } catch { return null; } };
-const sessionDir = (stamp) => (stamp && STAMP_RE.test(stamp) ? path.join(LOGS, stamp) : null);
+// Only a session folder that really exists is used: the name comes from the
+// directory listing, never from the request.
+const sessionDir = (stamp) => {
+  let hit;
+  try { hit = fs.readdirSync(LOGS).find((d) => d === stamp && STAMP_RE.test(d)); } catch { hit = undefined; }
+  return hit ? path.join(LOGS, hit) : null;
+};
+const POWERSHELL = path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
 const readLines = (p) => { try { return fs.readFileSync(p, "utf8").split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean); } catch { return []; } };
 const fp = (k) => crypto.createHash("sha256").update(k).digest("hex").slice(0, 8);
 
@@ -118,7 +125,7 @@ function sessions() {
 
 function runScript(script, args) {
   return new Promise((resolve) => {
-    const p = spawn("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(NS, script), ...args], { cwd: NS, windowsHide: true });
+    const p = spawn(POWERSHELL, ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(NS, script), ...args], { cwd: NS, windowsHide: true });
     let out = "";
     p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d));
     const t = setTimeout(() => { try { p.kill(); } catch {} }, 150000);
@@ -156,16 +163,15 @@ export async function handleNight(req, res, url) {
   }
 
   if (req.method === "GET" && p === "/api/night/download") {
-    const stamp = url.searchParams.get("stamp") || current();
-    const dir = sessionDir(stamp);
-    if (!dir || !fs.existsSync(dir)) { json(res, 404, { error: "no such session" }); return true; }
+    const dir = sessionDir(url.searchParams.get("stamp") || current());
+    if (!dir) { json(res, 404, { error: "no such session" }); return true; }
+    const stamp = path.basename(dir);
     const kind = url.searchParams.get("file") || "zip";
     if (kind === "zip") {
       // Always rebuild: a session still running gets a fresh, verified snapshot.
-      const out = path.join(os.tmpdir(), `nightshift-audit-${stamp}-${Date.now()}.zip`);
-      const r = await new Promise((resolve) => { const c = spawn(process.execPath, [path.join(NS, "export-audit.mjs"), dir, out], { windowsHide: true }); c.on("close", resolve); });
+      const out = path.join(LOGS, `nightshift-audit-${stamp}.zip`);
+      const r = await new Promise((resolve) => { const c = spawn(process.execPath, [path.join(NS, "export-audit.mjs"), stamp], { windowsHide: true }); c.on("close", resolve); });
       if (!fs.existsSync(out)) { json(res, 500, { error: "export failed", exit: r }); return true; }
-      res.on("finish", () => fs.rm(out, { force: true }, () => {}));
       send(res, out, `nightshift-audit-${stamp}.zip`, "application/zip");
       return true;
     }

@@ -180,7 +180,7 @@ async function nightAction(action) {
     out.textContent = d.error ? `${action}: ${d.error}` : (d.output || `${action}: done (exit ${d.code})`);
   } catch (e) { out.textContent = `${action}: ${e.message}`; }
   NIGHT.offset = 0; NIGHT.timelineStamp = null;
-  refreshNight();
+  void refreshNight();
 }
 
 async function addKey() {
@@ -191,7 +191,7 @@ async function addKey() {
     const d = await (await fetch('/api/night/keys', { method: 'POST', headers: H, body: JSON.stringify({ key }) })).json();
     alert(d.error ? d.error : d.added ? `Added to the pool (fingerprint ${d.fingerprint}). Pool size: ${d.pool_size}.` : d.note);
   } catch (e) { alert(e.message); }
-  refreshNight();
+  void refreshNight();
 }
 
 async function renderArchive() {
