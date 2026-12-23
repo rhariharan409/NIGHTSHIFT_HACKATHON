@@ -107,7 +107,7 @@ async function draft(source: Source, finding: Finding) {
     if (
       source === "drift" &&
       /\d|scale (up|down)|increase replicas|decrease replicas/i.test(
-        stdout.replace(/^\s*\d+[.)]\s+/gm, ""),
+        stdout.replace(/^\s*\d+[.)]\s+/m, ""),
       )
     )
       throw Error("Drift draft attempted to override observed facts");
