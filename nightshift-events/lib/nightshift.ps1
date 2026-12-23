@@ -2,7 +2,7 @@
 # Paths work in the repository (six-events app = repository root) and in a
 # local copy (six-events\ beside the desks).
 $script:NsRoot = Split-Path $PSScriptRoot -Parent
-$script:Desks = "issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "six-events"
+$script:Desks = "issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "sonar-fix-desk", "six-events"
 
 function Get-SixRoot {
   $side = Join-Path $script:NsRoot "six-events"

@@ -12,7 +12,7 @@ import { deskDir, sessionFromArgs } from "./lib/paths.mjs";
 const NS = path.dirname(fileURLToPath(import.meta.url));
 const { stamp, dir: session } = sessionFromArgs();
 const meta = JSON.parse(fs.readFileSync(path.join(session, "session.json"), "utf8").replace(/^\uFEFF/, ""));
-const DESKS = ["issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "six-events"];
+const DESKS = ["issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "sonar-fix-desk", "six-events"];
 
 const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, "utf8").replace(/^\uFEFF/, "")); } catch { return null; } };
 function runFolder(desk) {
@@ -49,7 +49,10 @@ const first = all.map((r) => r.ts).sort((a, b) => a.localeCompare(b))[0];
 const last = all.map((r) => r.ts).sort((a, b) => a.localeCompare(b)).at(-1);
 const hours = first && last ? ((Date.parse(last) - Date.parse(first)) / 3600000).toFixed(1) : "0";
 
-const T = d["issue-triage-desk"], I = d["overnight-incident-watcher"], D = d["docs-drift-fixer"], S = d["six-events"];
+const T = d["issue-triage-desk"], I = d["overnight-incident-watcher"], D = d["docs-drift-fixer"], S = d["six-events"], Q = d["sonar-fix-desk"];
+const qItems = Object.values(Q.state?.items ?? {});
+const qGates = Q.recs.filter((r) => r.event === "sonar.pr_gate");
+const qMerged = qItems.filter((i) => i.merged);
 const issues = Object.values(T.state?.issues ?? {});
 const fixesVerified = n(T.recs, "fix.verified", (r) => r.data?.verified) + n(I.recs, "fix.verified", (r) => r.data?.verified);
 const fixesUnverified = n(T.recs, "fix.verified", (r) => !r.data?.verified) + n(I.recs, "fix.verified", (r) => !r.data?.verified);
@@ -57,7 +60,7 @@ const pending = I.approvals.filter((a) => a.status === "pending");
 const resumes = DESKS.map((k) => n(d[k].recs, "desk.resumed")).reduce((a, b) => a + b, 0);
 const benched = [...new Set(all.filter((r) => r.event === "model.benched").map((r) => `${r.data?.model} (${r.data?.reason})`))];
 const sonarSkipped = n(all, "sonar.skipped"), sonarRan = n(all, "sonar.quality_gate");
-const sonarBlocked = n(all, "merge.blocked_by_sonar");
+const sonarBlocked = n(all, "merge.blocked_by_sonar"), prGates = qGates.length;
 const tirionDone = n(all, "tirion.result"), tirionAsked = n(all, "tirion.request");
 const omegaAnswers = n(all, "omega.result"), omegaFailed = n(all, "omega.gave_up") + n(all, "omega.failed");
 const unverifiedBranches = issues.filter((i) => i.fix && !i.fix.verified && i.fix.branch).map((i) => `\`${i.fix.branch}\``);
@@ -73,7 +76,7 @@ if (resumes) went_wrong.push(`The night was interrupted ${restarts.length === 1 
 if (autoRestarts) went_wrong.push(`The supervisor had to restart a crashed process ${autoRestarts} time(s) on its own.`);
 if (benched.length) went_wrong.push(`Gemini quota ran out on: ${benched.join(", ")}. The desks moved to the next model${keySwitches ? `, and the supervisor switched keys ${keySwitches} time(s)` : ""}.`);
 if (fixesUnverified) went_wrong.push(`${fixesUnverified} Tirion fix(es) did not pass their own tests/repro: kept on a branch, marked UNVERIFIED, not merged.`);
-if (sonarSkipped && !sonarRan) went_wrong.push(`SonarCloud did not check the overnight fixes (${sonarSkipped} scans skipped: no sandbox project/token configured for this run). Each fix was checked by its tests and repro instead. Do not merge anything until it is scanned.`);
+if (sonarSkipped && !sonarRan) went_wrong.push(`SonarCloud did not check the sandbox desks' fixes (${sonarSkipped} scans skipped: no sandbox project/token configured for this run). Each fix was checked by its tests and repro instead. Do not merge anything until it is scanned.`);
 if (sonarBlocked) went_wrong.push(`${sonarBlocked} change(s) were held back because the SonarCloud quality gate failed.`);
 const offlineAt = [...new Set(all.filter((r) => r.event === "omega.gave_up" && all.some((f) => f.event === "omega.attempt_failed" && f.ref === r.ref && /ENOTFOUND/.test(String(f.data?.stderr ?? "")))).map((r) => `${r.ref} at ${ist(r.ts)}`))];
 if (omegaFailed) went_wrong.push(`Omega gave up on ${omegaFailed} request(s)${offlineAt.length ? ` because the internet connection dropped (${offlineAt.join(", ")} IST: Google's API could not be reached after trying all 4 models). The issue was recorded as failed, not guessed` : ""}.`);
@@ -93,19 +96,20 @@ const report = [
   `# Morning report · night of ${stamp.slice(0, 4)}-${stamp.slice(4, 6)}-${stamp.slice(6, 8)}`,
   "",
   `Good morning. The night shift ran from **${ist(first)} to ${ist(last)} IST** (${hours} h of logged work, planned ${meta.minutes / 60} h), ` +
-  `with four Omega + Tirion crews. Every line below comes from the hash-chained audit logs in this folder ` +
+  `with ${Q.run ? "five" : "four"} Omega + Tirion crews. Every line below comes from the hash-chained audit logs in this folder ` +
   `(${broken.length ? `**${broken.length} chain(s) broken**` : "all chains intact"}).`,
   "",
   "## What the crews did",
   `- **Issue triage desk**: ${issues.length} new issues labelled by Omega, ${n(T.recs, "repro.ran")} reproduced, ${n(T.recs, "tirion.result")} fixes drafted by Tirion, ${n(T.recs, "fix.verified", (r) => r.data?.verified)} verified by their own tests.`,
   `- **Overnight incident watcher**: ${n(I.recs, "logs.burst")} log bursts read, ${n(I.recs, "incident.opened")} incident(s) opened, ${n(I.recs, "incident.note_written")} note(s) written, ${I.approvals.length} fix(es) queued for your approval.`,
   `- **Docs drift fixer**: ${n(D.recs, "git.merged")} merges watched, ${n(D.recs, "docs.drift_found")} with docs drift, ${docsMerged} docs update(s) written by Tirion and merged after checks.`,
+  ...(Q.run ? [`- **SonarQube fix desk** (real repository): ${n(Q.recs, "issue.read")} open SonarQube issue(s) read on main, ${n(Q.recs, "issue.picked")} picked by Omega as safe, ${n(Q.recs, "issue.left_for_human")} left for a human, ${n(Q.recs, "fix.verified", (r) => r.data?.verified)} Tirion fix(es) passed typecheck and tests, ${n(Q.recs, "pr.opened")} pull request(s) opened, ${qMerged.length} merged after SonarQube's gate passed${qMerged.length ? ` (${qMerged.map((i) => `#${i.pr}`).join(", ")})` : ""}, ${n(Q.recs, "merge.blocked_by_sonar")} blocked by the gate.`] : []),
   `- **Six-source shift**: ${n(S.recs, "source.collected")} source checks across alerts, drift, PRs, tech debt, deps and flaky tests; ${reviews} Tirion reviews.`,
   "",
   "## The two tools",
   `- **Omega** answered ${omegaAnswers} times${omegaFailed ? `, gave up ${omegaFailed}` : ", never gave up"}.`,
   `- **Tirion** was asked ${tirionAsked + reviews} times and finished ${tirionDone}. Nothing was merged unless Tirion's change passed its own repro and tests.`,
-  `- **SonarCloud**: ${sonarRan ? `${sonarRan} quality-gate checks, ${sonarBlocked} blocked` : "not used on the overnight fixes this night (see below)"}.`,
+  `- **SonarCloud**: ${prGates ? `decided ${prGates} pull request(s) on the real repository: ${qGates.filter((r) => r.data?.status === "OK").length} passed and were merged only then, ${sonarBlocked} blocked` : sonarRan ? `${sonarRan} quality-gate checks, ${sonarBlocked} blocked` : "not used on the overnight fixes this night (see below)"}.`,
   "",
   "## Needs your attention",
   ...attention.map((a) => `- ${a}`),

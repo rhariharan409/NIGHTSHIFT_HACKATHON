@@ -10,7 +10,7 @@ import crypto from "node:crypto";
 import { eventsRoot as NS, deskDir } from "./lib/paths.mjs";
 
 const [session, tag, pidsFile] = process.argv.slice(2);
-const DESKS = ["issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "six-events"];
+const DESKS = ["issue-triage-desk", "overnight-incident-watcher", "docs-drift-fixer", "sonar-fix-desk", "six-events"];
 const timeline = path.join(session, "timeline.log");
 // How many lines of each desk's log are already in timeline.log. Kept on disk,
 // so a collector restarted after an interruption carries on without repeats.
@@ -19,7 +19,7 @@ const resumedCollector = fs.existsSync(seenFile);
 const seen = { ...Object.fromEntries(DESKS.map((d) => [d, 0])), ...(resumedCollector ? JSON.parse(fs.readFileSync(seenFile, "utf8")) : {}) };
 const saveSeen = () => { fs.writeFileSync(seenFile + ".tmp", JSON.stringify(seen)); fs.renameSync(seenFile + ".tmp", seenFile); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const short = { "issue-triage-desk": "TRIAGE  ", "overnight-incident-watcher": "INCIDENT", "docs-drift-fixer": "DOCS    ", "six-events": "SIX-EVT " };
+const short = { "issue-triage-desk": "TRIAGE  ", "overnight-incident-watcher": "INCIDENT", "docs-drift-fixer": "DOCS    ", "sonar-fix-desk": "SONAR   ", "six-events": "SIX-EVT " };
 
 function runDir(desk) {
   const runs = path.join(deskDir(desk), "runs");

@@ -1,0 +1,25 @@
+{
+  "durationMinutes": 90,
+  "pollSeconds": 30,
+  "heartbeatMinutes": 5,
+  "feedClockScale": 1,
+  "omega": {
+    "backend": "google",
+    "models": ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it", "gemini-3.6-flash"],
+    "timeoutSeconds": 180
+  },
+  "tirion": {
+    "provider": "google",
+    "models": ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"],
+    "timeoutSeconds": 600,
+    "maxFixesPerRun": 8
+  },
+  "repo": {
+    "github": "rhariharan409/NIGHTSHIFT_HACKATHON",
+    "sonarProject": "rhariharan409_NIGHTSHIFT_HACKATHON",
+    "spacingMinutes": 9,
+    "refreshMinutes": 5,
+    "gateTimeoutMinutes": 15,
+    "minMinutesForFix": 20
+  }
+}
