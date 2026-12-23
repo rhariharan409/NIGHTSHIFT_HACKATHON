@@ -1,0 +1,11 @@
+2026-12-23T05:17:24.943Z desk               desk.start
+2026-12-23T05:17:26.069Z desk               desk.sandbox_ready
+2026-12-23T05:17:26.092Z desk               item.started [101]
+2026-12-23T05:17:26.100Z github(sim)        github.issue_opened [#101]
+2026-12-23T05:17:26.104Z omega:labeler      omega.request [#101]
+2026-12-23T05:17:29.652Z omega:labeler      omega.result [#101]
+2026-12-23T05:17:29.704Z omega:reproducer   omega.request [#101]
+2026-12-23T05:17:32.731Z omega:reproducer   omega.result [#101]
+2026-12-23T05:17:32.900Z desk               repro.ran [#101]
+2026-12-23T05:17:33.010Z desk               git.branch_created [#101]
+2026-12-23T05:17:33.063Z tirion             tirion.request [#101]
