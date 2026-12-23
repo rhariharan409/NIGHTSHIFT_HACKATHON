@@ -1,0 +1,14 @@
+[
+  {
+    "incident": "INC-001",
+    "title": "TypeError reading address street in shippingLabel",
+    "branch": "incident/INC-001",
+    "commit": "53f67e11f2561622595ee333ec1b17eec18c42cf",
+    "verified": true,
+    "sonar": "skipped",
+    "note": "E:\\Nightshift_hackathon\\_github\\NIGHTSHIFT_HACKATHON\\nightshift-events\\overnight-incident-watcher\\runs\\20261223-125421-s20261223182421\\notes\\INC-001.md",
+    "patch": "E:\\Nightshift_hackathon\\_github\\NIGHTSHIFT_HACKATHON\\nightshift-events\\overnight-incident-watcher\\runs\\20261223-125421-s20261223182421\\artifacts\\INC-001\\fix.patch",
+    "summary": "Fixed the 500 error in `src/shipping.js` by checking if `order.customer.address` is present before accessing its properties, returning `null` as documented when the address is missing. Added a regression test and confirmed all tests and the reproduction script pass cleanly.",
+    "status": "pending"
+  }
+]

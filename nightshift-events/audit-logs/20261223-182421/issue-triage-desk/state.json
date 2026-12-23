@@ -1,0 +1,159 @@
+{
+  "desk": "issue-triage-desk",
+  "runId": "20261223-125421-s20261223182421",
+  "startedAt": "2026-12-23T12:54:21.575Z",
+  "issues": {
+    "101": {
+      "number": 101,
+      "title": "Prices like $19.90 show as $19.9",
+      "body": "formatPrice(1990) returns \"$19.9\" instead of \"$19.90\". Any price ending in a zero cent digit loses it. Also formatPrice(500) gives \"$5\" instead of \"$5.00\".",
+      "receivedAt": "2026-12-23T12:54:23.142Z",
+      "labels": [
+        "bug",
+        "area:format",
+        "good-first-issue",
+        "reproduced",
+        "fix-drafted"
+      ],
+      "status": "fix_verified",
+      "type": "bug",
+      "area": "format",
+      "severity": "medium",
+      "simple": true,
+      "repro": "reproduced",
+      "fix": {
+        "branch": "fix/issue-101",
+        "status": "verified",
+        "tirion_session": "sess_e333cae6020a772b",
+        "model": "gemini-3.5-flash-lite",
+        "cost_usd": 0.012113,
+        "summary": "I updated `formatPrice` in `src/format.js` to use `dollars.toFixed(2)` instead of `dollars.toString()`, ensuring that prices ending in zero cent digits format correctly with two decimal places. I also added a regression test file under `test/format.test.js` and confirmed that both the test suite and reproduction script pass successfully.",
+        "verified": true,
+        "commit": "4b4056b462142acdaad67cae55d487b30e3ebd55",
+        "sonar": {
+          "status": "skipped"
+        }
+      },
+      "finishedAt": "2026-12-23T12:56:05.462Z"
+    },
+    "102": {
+      "number": 102,
+      "title": "Removing an item from the cart removes the wrong item",
+      "body": "Cart with items a, b, c. Calling removeItem('a') leaves a and c in the cart; b disappears instead. Looks like it removes the item after the one I asked for.",
+      "receivedAt": "2026-12-23T12:57:05.514Z",
+      "labels": [
+        "bug",
+        "area:cart",
+        "good-first-issue",
+        "reproduced",
+        "fix-drafted"
+      ],
+      "status": "fix_verified",
+      "type": "bug",
+      "area": "cart",
+      "severity": "medium",
+      "simple": true,
+      "repro": "reproduced",
+      "fix": {
+        "branch": "fix/issue-102",
+        "status": "verified",
+        "tirion_session": "sess_e830bd5108855051",
+        "model": "gemini-3.5-flash-lite",
+        "cost_usd": 0.011679,
+        "summary": "I have fixed `Cart.removeItem` to splice out the matched item's index rather than `index + 1`, and added a regression test confirming that removing an item leaves the correct remaining items in the cart.",
+        "verified": true,
+        "commit": "d20f806bd76b66dae13e2872c139a96d75699cad",
+        "sonar": {
+          "status": "skipped"
+        }
+      },
+      "finishedAt": "2026-12-23T12:58:31.408Z"
+    },
+    "103": {
+      "number": 103,
+      "title": "Feature: support coupon codes",
+      "body": "It would be great to apply a coupon code string like SAVE10 to a cart and have the discount applied automatically. Could we add a coupons module?",
+      "receivedAt": "2026-12-23T13:14:31.578Z",
+      "labels": [
+        "enhancement",
+        "area:discount",
+        "complex"
+      ],
+      "status": "labeled",
+      "type": "feature",
+      "area": "discount",
+      "severity": "medium",
+      "simple": false,
+      "finishedAt": "2026-12-23T13:14:43.502Z"
+    },
+    "104": {
+      "number": 104,
+      "title": "Cart total ignores quantity",
+      "body": "addItem('pen', 250, 4) then total() returns 250. It should be 1000 since I added 4 pens.",
+      "receivedAt": "2026-12-23T13:34:43.775Z",
+      "labels": [
+        "bug",
+        "area:cart",
+        "good-first-issue",
+        "reproduced",
+        "fix-drafted"
+      ],
+      "status": "fix_verified",
+      "type": "bug",
+      "area": "cart",
+      "severity": "medium",
+      "simple": true,
+      "repro": "reproduced",
+      "fix": {
+        "branch": "fix/issue-104",
+        "status": "verified",
+        "tirion_session": "sess_ef4c1b3648f50355",
+        "model": "gemini-3.5-flash-lite",
+        "cost_usd": 0.013377,
+        "summary": "I updated `Cart.total()` in `src/cart.js` to multiply each item's price by its quantity (`i.price * i.qty`) instead of adding just the unit price. I also added a regression test in `test/issue-104.test.js` to verify that cart totals correctly account for item quantities.",
+        "verified": true,
+        "commit": "c9b02b2035496e4af6b77e72b62837337aacccfe",
+        "sonar": {
+          "status": "skipped"
+        }
+      },
+      "finishedAt": "2026-12-23T13:35:46.723Z"
+    },
+    "105": {
+      "number": 105,
+      "title": "Price formatting drops trailing zero",
+      "body": "When an amount is a round number of dimes the formatted string is missing the last digit, e.g. 1250 cents shows as $12.5. Expected two decimals always.",
+      "receivedAt": "2026-12-23T13:59:47.016Z",
+      "labels": [
+        "bug",
+        "area:format",
+        "good-first-issue",
+        "duplicate"
+      ],
+      "status": "duplicate",
+      "type": "bug",
+      "area": "format",
+      "severity": "low",
+      "simple": true,
+      "duplicate_of": 101,
+      "finishedAt": "2026-12-23T13:59:52.593Z"
+    }
+  },
+  "fixesUsed": 3,
+  "costUsdMicros": 37169,
+  "loop": {
+    "startedMs": 1798030463132,
+    "deadlineMs": 1798035863132,
+    "scale": 1,
+    "durationMin": 90,
+    "done": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "current": null,
+    "resumes": []
+  }
+}
