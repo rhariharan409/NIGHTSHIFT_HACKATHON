@@ -108,7 +108,12 @@ function snippet(file, line) {
 }
 
 function fixPrompt(issue, pick) {
+  const retry = issue.previousPatch ? [
+    `IMPORTANT: this is attempt ${issue.attempt}. Your previous change for this issue was merged, but SonarQube Cloud analysed main again and STILL reports the same issue, so that change did not fix it.`,
+    `Previous change (do not repeat it; the problem is still there):`, "```diff", clip(issue.previousPatch, 3000), "```",
+    `Also make sure the code still behaves exactly as it did before your previous change for normal input.`, ``] : [];
   return [
+    ...retry,
     `SonarQube Cloud reports this open issue on the main branch of this repository:`,
     `- Rule: ${issue.rule} (${issue.severity} ${issue.type})`,
     `- File: ${issue.file}, line ${issue.line ?? "-"}`,
@@ -125,12 +130,13 @@ function fixPrompt(issue, pick) {
 
 // ---------- one SonarQube issue ----------
 async function handleIssue(issue, { deadline }) {
-  const ref = `${path.basename(issue.file)}:${issue.line ?? "-"}`;
-  const dir = path.join(ARTIFACTS, issue.key);
-  const rec = (state.items[issue.key] ??= { key: issue.key, rule: issue.rule, severity: issue.severity, file: issue.file, line: issue.line, message: issue.message, status: "started" });
+  const sonarKey = issue.issueKey ?? issue.key;
+  const ref = `${path.basename(issue.file)}:${issue.line ?? "-"}${issue.attempt > 1 ? ` (attempt ${issue.attempt})` : ""}`;
+  const dir = path.join(ARTIFACTS, issue.key.replace(/[^A-Za-z0-9_-]/g, "_"));
+  const rec = (state.items[issue.key] ??= { key: issue.key, issueKey: sonarKey, attempt: issue.attempt ?? 1, rule: issue.rule, severity: issue.severity, file: issue.file, line: issue.line, message: issue.message, status: "started" });
 
   // Fixed already, e.g. by an earlier merge tonight?
-  const now = await sonar(`issues/search?componentKeys=${SQ}&issues=${issue.key}&branch=main`);
+  const now = await sonar(`issues/search?componentKeys=${SQ}&issues=${sonarKey}&branch=main`);
   const live = now.body?.issues?.[0];
   if (live && live.status !== "OPEN" && live.status !== "CONFIRMED" && live.status !== "REOPENED") {
     audit("sonar", "issue.already_closed", { status: live.status, resolution: live.resolution ?? null }, ref);
@@ -150,7 +156,7 @@ async function handleIssue(issue, { deadline }) {
     audit("desk", "issue.read", { rule: issue.rule, severity: issue.severity, type: issue.type, file: issue.file, line: issue.line, message: issue.message, base }, ref);
 
     // 1. Omega picks: safe to fix unattended, and how.
-    const input = JSON.stringify({ rule: issue.rule, severity: issue.severity, type: issue.type, message: issue.message, file: issue.file, line: issue.line })
+    const input = JSON.stringify({ attempt: issue.attempt ?? 1, previous_fix_did_not_work: !!issue.previousPatch, rule: issue.rule, severity: issue.severity, type: issue.type, message: issue.message, file: issue.file, line: issue.line })
       + `\n\nCODE AROUND LINE ${issue.line ?? "-"} (marked with >):\n${snippet(issue.file, issue.line)}`;
     rec.pick ??= await core.omegaCall({ config, audit, pool, specPath: path.join(ROOT, "omega", "picker.agent.json"), input, role: "picker", ref, cwd: OMEGA_WORK });
     saveState();
@@ -167,7 +173,7 @@ async function handleIssue(issue, { deadline }) {
       rec.status = "deferred"; return done(rec, ref);
     }
     state.fixesUsed++; saveState();
-    const branch = `nightshift/sonar-${issue.key.slice(-12).toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+    const branch = `nightshift/sonar-${sonarKey.slice(-12).toLowerCase().replace(/[^a-z0-9]/g, "")}${(issue.attempt ?? 1) > 1 ? `-try${issue.attempt}` : ""}`;
     await git(["checkout", "-q", "-f", "-B", branch, "origin/main"]);
     audit("desk", "git.branch_created", { branch, base }, ref);
     const reset = async () => { await git(["checkout", "-q", "-f", "--", "."]); await git(["clean", "-q", "-fd"]); };
@@ -197,7 +203,7 @@ async function handleIssue(issue, { deadline }) {
     audit("desk", "git.pushed", { branch, commit: rec.commit, exit_code: push.code }, ref);
     if (push.code !== 0) { rec.status = "push_failed"; return done(rec, ref); }
     let pr = await github("POST", "/pulls", { title: `Night shift: fix SonarQube ${issue.rule} in ${issue.file}`, head: branch, base: "main",
-      body: [`SonarQube Cloud issue \`${issue.key}\` on main: **${issue.message}** (${issue.severity} ${issue.type}, \`${issue.file}:${issue.line ?? "-"}\`).`, ``,
+      body: [`SonarQube Cloud issue \`${sonarKey}\` on main${(issue.attempt ?? 1) > 1 ? ` (attempt ${issue.attempt}: the previous fix was merged but SonarQube still reported the issue)` : ""}: **${issue.message}** (${issue.severity} ${issue.type}, \`${issue.file}:${issue.line ?? "-"}\`).`, ``,
         `- **Picked by** the Omega issue picker: risk ${rec.pick.risk}. Plan: ${rec.pick.plan}`,
         `- **Fixed by** Tirion (${result.model}, session \`${result.session_id}\`).`,
         `- **Checked by** the desk before this PR: only \`${issue.file}\` changed; typecheck and tests pass.`,
@@ -228,7 +234,7 @@ async function handleIssue(issue, { deadline }) {
     audit("github", "pr.merge_failed", { pr: rec.pr, status: m.status, message: m.body?.message ?? null }, ref);
     rec.status = "merge_failed"; return done(rec, ref);
   }
-  rec.merged = true; rec.mergeSha = m.body.sha;
+  rec.merged = true; rec.mergeSha = m.body.sha; rec.mergedAt = nowIso(); rec.patch = clip(fs.readFileSync(path.join(dir, "tirion.patch"), "utf8"), 4000);
   audit("github", "pr.merged", { pr: rec.pr, sha: m.body.sha, method: "squash" }, ref);
   await github("DELETE", `/git/refs/heads/${rec.branch}`).catch(() => null);
   rec.status = "merged"; return done(rec, ref);
@@ -257,13 +263,28 @@ async function done(rec, ref) {
 }
 
 // After merges, SonarQube re-analyses main: record which merged fixes it closed.
-async function confirmClosed() {
-  for (const rec of Object.values(state.items).filter((r) => r.merged && !r.closedOnMain)) {
-    const r = await sonar(`issues/search?componentKeys=${SQ}&issues=${rec.key}&branch=main`).catch(() => null);
+// A merged fix SonarQube still reports after re-analysing main did not work:
+// say so, and give it back to Tirion once more with its previous change.
+async function confirmClosed(feed) {
+  const a = await sonar(`project_analyses/search?project=${SQ}&branch=main&ps=1`).catch(() => null);
+  const lastAnalysis = a?.body?.analyses?.[0]?.date ? Date.parse(a.body.analyses[0].date) : 0;
+  for (const rec of Object.values(state.items).filter((r) => r.merged && !r.closedOnMain && !r.stillOpen)) {
+    const sk = rec.issueKey ?? rec.key, ref = `${path.basename(rec.file)}:${rec.line ?? "-"}`;
+    const r = await sonar(`issues/search?componentKeys=${SQ}&issues=${sk}&branch=main`).catch(() => null);
     const i = r?.body?.issues?.[0];
     if (i && i.status !== "OPEN" && i.status !== "REOPENED" && i.status !== "CONFIRMED") {
       rec.closedOnMain = nowIso();
-      audit("sonar", "sonar.issue_closed_on_main", { key: rec.key, status: i.status, resolution: i.resolution ?? null, pr: rec.pr }, `${path.basename(rec.file)}:${rec.line ?? "-"}`);
+      audit("sonar", "sonar.issue_closed_on_main", { key: sk, status: i.status, resolution: i.resolution ?? null, pr: rec.pr }, ref);
+    } else if (i && rec.mergedAt && lastAnalysis > Date.parse(rec.mergedAt) + 30000) {
+      rec.stillOpen = nowIso();
+      const retry = (rec.attempt ?? 1) < 2 && feed;
+      audit("sonar", "sonar.issue_still_open_after_merge", { key: sk, pr: rec.pr, main_analysed_at: new Date(lastAnalysis).toISOString(),
+        note: "the merged change passed the gate (no NEW issues) but did not remove this issue", retry: !!retry }, ref);
+      if (retry) {
+        const elapsed = state.loop.startedMs ? (Date.now() - state.loop.startedMs) / 60000 : 0;
+        feed.push({ key: `${sk}#2`, issueKey: sk, attempt: 2, previousPatch: rec.patch ?? "", rule: rec.rule, severity: rec.severity, type: i.type, message: i.message,
+          file: i.component.slice(i.component.indexOf(":") + 1), line: i.line ?? rec.line, releaseAtMinute: (elapsed + 1) * (args.scale || 1) });
+      }
     }
   }
   saveState();
@@ -287,6 +308,12 @@ async function main() {
   const tirionVer = await core.run(config.tirion.exe, ["--version"], { timeoutMs: 30000 });
   audit("desk", "desk.start", { desk: "sonar-fix-desk", pid: process.pid, resumed, ...args, repo: GH, sonar_project: SQ,
     omega: omegaVer.stdout.trim(), omega_models: config.omega.models, tirion: tirionVer.stdout.trim(), tirion_models: config.tirion.models });
+  // Records from before the retry check: take the merge time and Tirion's patch from what was saved.
+  for (const rec of Object.values(state.items).filter((r) => r.merged && !r.mergedAt)) {
+    rec.mergedAt = rec.finishedAt;
+    const f = path.join(ARTIFACTS, rec.key.replace(/[^A-Za-z0-9_-]/g, "_"), "tirion.patch");
+    rec.patch = fs.existsSync(f) ? clip(fs.readFileSync(f, "utf8"), 4000) : "";
+  }
   await ensureClone();
   const base = await freshMain();
   const issues = await openIssues();
@@ -302,7 +329,7 @@ async function main() {
   const refresh = setInterval(() => {
     void (async () => {
       try {
-        await confirmClosed();
+        await confirmClosed(feed);
         const elapsed = state.loop.startedMs ? (Date.now() - state.loop.startedMs) / 60000 : 0;
         const fresh = (await openIssues()).filter((i) => !feed.some((f) => f.key === i.key));
         for (const i of fresh) feed.push({ ...i, releaseAtMinute: (elapsed + 1) * (args.scale || 1) });
@@ -326,7 +353,7 @@ async function main() {
       return { restart_from: rec?.pr ? `pull request #${rec.pr} (waiting for its SonarQube gate)` : "the beginning (no pull request yet)" };
     } });
   clearInterval(refresh);
-  await confirmClosed().catch(() => null);
+  await confirmClosed(null).catch(() => null);
   const merged = Object.values(state.items).filter((r) => r.merged).length;
   audit("desk", "desk.finish", { issues: Object.keys(state.items).length, fixes: state.fixesUsed, merged,
     blocked_by_sonar: Object.values(state.items).filter((r) => r.status === "blocked_by_sonar").length, tirion_cost_usd: state.costUsdMicros / 1e6 });
