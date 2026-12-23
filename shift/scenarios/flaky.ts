@@ -9,7 +9,7 @@ export function parseTap(tapOutput: string): Map<string, boolean> {
   const results = new Map<string, boolean>();
   const lines = tapOutput.split(/\r?\n/);
   for (const line of lines) {
-    const match = line.match(/^(ok|not ok)\b(?:\s+\d+)?(?:\s*-\s*|\s+)(.+)$/);
+    const match = line.match(/^(ok|not ok)(?:\s+\d+)?(?:\s*-\s*|\s+)(.+)$/);
     if (match) {
       const status = match[1] === "ok";
       const name = match[2].trim();
