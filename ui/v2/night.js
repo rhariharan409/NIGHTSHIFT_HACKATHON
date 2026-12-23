@@ -180,7 +180,7 @@ async function nightAction(action) {
     out.textContent = d.error ? `${action}: ${d.error}` : (d.output || `${action}: done (exit ${d.code})`);
   } catch (e) { out.textContent = `${action}: ${e.message}`; }
   NIGHT.offset = 0; NIGHT.timelineStamp = null;
-  refreshNight();
+  void refreshNight();
 }
 
 async function addKey() {
@@ -191,7 +191,7 @@ async function addKey() {
     const d = await (await fetch('/api/night/keys', { method: 'POST', headers: H, body: JSON.stringify({ key }) })).json();
     alert(d.error ? d.error : d.added ? `Added to the pool (fingerprint ${d.fingerprint}). Pool size: ${d.pool_size}.` : d.note);
   } catch (e) { alert(e.message); }
-  refreshNight();
+  void refreshNight();
 }
 
 async function renderArchive() {
@@ -262,4 +262,56 @@ async function drawTools(refresh) {
         <td>${s.verification === 'passed' ? '<span class="badge badge-ok">passed</span>' : esc(s.verification === 'not_started' ? 'read-only draft' : (s.verification || '-'))}</td><td>${s.events ?? '-'}</td><td class="mono" style="font-size:0.8rem">${esc((s.cost || '-').replace(' (estimate)', ''))}</td>
         <td style="font-size:0.8rem; color:var(--muted)">${esc(s.task)}</td></tr>`).join('')}
       </tbody></table></div>`;
+}
+
+// Live page for one of the 9 events (sidebar Desks and Scenarios): the same
+// data as the Night Session page, for this event only, refreshed every 3 s.
+const LIVE = { timer: null, id: null };
+const LIVE_SOURCES = ['alerts', 'drift', 'prs', 'techdebt', 'deps', 'flaky'];
+const LIVE_LABEL = { 'issue-triage-desk': 'TRIAGE', 'overnight-incident-watcher': 'INCIDENT', 'docs-drift-fixer': 'DOCS' };
+function isLiveEvent(id) { return id in LIVE_LABEL || LIVE_SOURCES.includes(id); }
+function stopLiveTimer() { if (LIVE.timer) { clearInterval(LIVE.timer); LIVE.timer = null; } }
+window.addEventListener('hashchange', () => { if (location.hash !== '#/s/' + LIVE.id) stopLiveTimer(); });
+
+async function renderLiveEvent(id) {
+  stopLiveTimer();
+  LIVE.id = id;
+  document.getElementById('page').innerHTML = `
+    <div style="margin-bottom: 24px;">
+      <div class="eyebrow">${LIVE_SOURCES.includes(id) ? 'Six-source shift' : 'Desk'} · live from the six-hour run</div>
+      <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 8px;" id="lvTitle">${esc(id)}</h1>
+      <p style="color: var(--muted);">Live view of this event in the current night session. Controls (start, pull the plug, resume) are on the <a href="#/night">Night Session</a> page.</p>
+    </div>
+    <div class="ns-grid" id="lvCards"></div>
+    <div class="panel"><h3 style="font-size:1.05rem; margin-bottom:10px;">Audit timeline for this event (latest 60 records)</h3>
+      <pre id="lvTimeline" class="output" style="max-height:520px; overflow:auto;">loading...</pre></div>
+    <div class="panel"><h3 style="font-size:1.05rem; margin-bottom:10px;">Run it once on its own (separate from the night)</h3>
+      <p style="color:var(--muted)">The original one-off dry-run page is still here: <a href="#" id="lvOneOff">open the one-off run</a>.</p></div>`;
+  document.getElementById('lvOneOff').onclick = (e) => { e.preventDefault(); stopLiveTimer(); LIVE.id = null; void renderScenario(id); };
+  await refreshLive(id);
+  LIVE.timer = setInterval(() => { void refreshLive(id); }, 3000);
+}
+
+async function refreshLive(id) {
+  if (LIVE.id !== id) return;
+  try {
+    const st = await (await fetch('/api/night/status')).json();
+    const ev = st.events.find((e) => e.id === id);
+    const desk = ev ? st.desks[ev.desk] : null;
+    if (ev) document.getElementById('lvTitle').textContent = ev.title;
+    const state = !st.meta ? 'No session yet' : desk?.finished ? 'Finished' : desk?.running ? 'Running' : 'Not running (interrupted?)';
+    const cards = [
+      ['Session', st.stamp || '-'], ['State', state], ['Audit records', ev?.records ?? 0],
+      ['Items done', ev?.done ?? '-'], ['Working on', ev?.in_progress || '-'],
+      ['Omega answers', ev?.omega_calls ?? '-'], ['Tirion results', ev?.tirion_results ?? '-'],
+      ['Resumed after pull-plug', ev?.resumed ?? 0], ['Audit chain', desk ? (desk.chain_intact ? 'intact' : 'BROKEN') : '-'],
+      ['Last event', ev?.last_event ? `${ev.last_event} (${ago(ev.last_ts)})` : '-'],
+    ];
+    document.getElementById('lvCards').innerHTML = cards.map(([k, v]) => `<div class="ns-card"><div class="eyebrow">${esc(k)}</div><div style="font-size:1.25rem; font-weight:600; margin-top:6px;">${esc(v)}</div></div>`).join('');
+    const t = await (await fetch('/api/night/timeline?offset=0')).json();
+    const lines = String(t.text || '').split('\n').filter((l) => LIVE_SOURCES.includes(id) ? l.includes('SIX-EVT') && (l.includes(`[${id}]`) || l.includes(`omega:${id}`)) : l.includes(`  ${LIVE_LABEL[id]} `));
+    const pre = document.getElementById('lvTimeline');
+    pre.textContent = lines.length ? lines.slice(-60).join('\n') : 'No records for this event in the current session yet.';
+    pre.scrollTop = pre.scrollHeight;
+  } catch (e) { document.getElementById('lvTimeline').textContent = 'Could not reach the UI server: ' + e.message; }
 }

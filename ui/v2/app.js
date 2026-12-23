@@ -76,7 +76,7 @@ function router() {
     renderArchive();
   } else if (hash.startsWith('/s/')) {
     const id = hash.slice(3);
-    renderScenario(id);
+    if (isLiveEvent(id)) void renderLiveEvent(id); else void renderScenario(id);
   } else {
     document.getElementById('page').innerHTML = `<div class="panel"><h2>Not Found</h2><p>Page not found.</p></div>`;
   }
@@ -222,13 +222,13 @@ async function renderScenario(id) {
   if (s.hasFix) {
     document.getElementById('btnApplyFix').addEventListener('click', () => {
       if (confirm('Are you sure you want to apply the fix?')) {
-        executeRun(id, 'apply');
+        void executeRun(id, 'apply');
       }
     });
   }
 
   if (isTechDebt) {
-    loadTechDebtFindings();
+    void loadTechDebtFindings();
   }
 
   await loadScenarioData(id);
@@ -258,7 +258,7 @@ function switchScenarioTab(tabName) {
 
   if (tabName === 'findings') {
     document.getElementById('tabContentFindings').style.display = 'block';
-    loadTechDebtFindings();
+    void loadTechDebtFindings();
   } else if (tabName === 'output') {
     document.getElementById('tabContentOutput').style.display = 'block';
   } else if (tabName === 'report') {
@@ -309,7 +309,7 @@ function renderTechDebtFindingsView() {
     summaryDiv.textContent = `Files scanned: ${scannedFiles} | Total issues: ${totalIssues} | Auto-fixable: ${autoFixableCount}`;
   }
 
-  const rules = Array.from(new Set(issues.map(i => i.rule))).sort();
+  const rules = Array.from(new Set(issues.map(i => i.rule))).sort((a, b) => a.localeCompare(b));
   const currentFilter = document.getElementById('techdebtRuleSelect')?.value || 'All';
 
   if (filterContainer) {
@@ -370,10 +370,10 @@ function renderTechDebtFindingsView() {
 }
 
 async function loadScenarioData(id) {
+  renderHistory(id);
   await Promise.all([
     loadStatsAndAudit(id),
-    loadReport(id),
-    renderHistory(id)
+    loadReport(id)
   ]);
 }
 

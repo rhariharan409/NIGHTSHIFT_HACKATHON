@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Build the submission package for one night-shift session:
-//   node export-audit.mjs <sessionDir> [out.zip]
+//   node export-audit.mjs <stamp or sessionDir>   -> audit-logs/nightshift-audit-<stamp>.zip
 // The zip holds the whole session folder (every desk's hash-chained
 // audit.jsonl, the combined timeline, SUMMARY.md, the supervisor's log, reports,
 // notes, console logs) plus three files made here:
@@ -13,13 +13,13 @@ import path from "node:path";
 import crypto from "node:crypto";
 import os from "node:os";
 import { spawnSync } from "node:child_process";
+import { sessionFromArgs, logsDir, tarExe } from "./lib/paths.mjs";
 
-const session = path.resolve(process.argv[2] ?? "");
+const { stamp, dir: session } = sessionFromArgs();
 if (!fs.existsSync(path.join(session, "session.json")) && !fs.existsSync(path.join(session, "timeline.log"))) {
-  console.error("Not a session folder: " + session); process.exit(2);
+  console.error("Not a session folder: " + stamp); process.exit(2);
 }
-const stamp = path.basename(session);
-const out = path.resolve(process.argv[3] ?? path.join(path.dirname(session), `nightshift-audit-${stamp}.zip`));
+const out = path.join(logsDir, `nightshift-audit-${stamp}.zip`);
 const sha = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
 
 function verify(file) {
@@ -49,7 +49,7 @@ fs.cpSync(session, root, { recursive: true, filter: (src) => !/\.tmp(-\d+)?$/.te
 // 2. Verify every audit log.
 const logs = [];
 (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? walk(p) : e.name === "audit.jsonl" && logs.push(p); } })(root);
-const rows = logs.sort().map((f) => ({ file: path.relative(root, f).replaceAll("\\", "/"), ...verify(f) }));
+const rows = logs.sort((a, b) => a.localeCompare(b)).map((f) => ({ file: path.relative(root, f).replaceAll("\\", "/"), ...verify(f) }));
 const allOk = rows.length > 0 && rows.every((r) => r.intact);
 const meta = fs.existsSync(path.join(root, "session.json")) ? JSON.parse(fs.readFileSync(path.join(root, "session.json"), "utf8").replace(/^\uFEFF/, "")) : {};
 fs.writeFileSync(path.join(root, "VERIFY.txt"), [
@@ -85,9 +85,9 @@ fs.writeFileSync(path.join(root, "README.txt"), [
 // 3. Manifest of everything, then zip.
 const files = [];
 (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? walk(p) : files.push(p); } })(root);
-fs.writeFileSync(path.join(root, "MANIFEST.sha256"), files.sort().map((f) => `${sha(fs.readFileSync(f))}  ${path.relative(root, f).replaceAll("\\", "/")}`).join("\n") + "\n");
+fs.writeFileSync(path.join(root, "MANIFEST.sha256"), files.sort((a, b) => a.localeCompare(b)).map((f) => `${sha(fs.readFileSync(f))}  ${path.relative(root, f).replaceAll("\\", "/")}`).join("\n") + "\n");
 if (fs.existsSync(out)) fs.rmSync(out);
-const tar = process.platform === "win32" ? path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe") : "tar";
+const tar = process.platform === "win32" ? tarExe : "/usr/bin/tar";
 const z = spawnSync(tar, ["-a", "-c", "-f", out, "-C", stage, path.basename(root)], { encoding: "utf8" });
 fs.rmSync(stage, { recursive: true, force: true });
 if (z.status !== 0) { console.error("zip failed: " + (z.stderr || z.error)); process.exit(1); }

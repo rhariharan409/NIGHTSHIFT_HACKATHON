@@ -13,11 +13,11 @@ import path from "node:path";
 import os from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { deskDir, tirion as TIRION_BIN } from "./lib/paths.mjs";
+import { deskDir, tirion as TIRION_BIN, sessionFromArgs, nodeExe, powershellExe } from "./lib/paths.mjs";
 import * as core from "./issue-triage-desk/lib/core.mjs";
 
 const NS = path.dirname(fileURLToPath(import.meta.url));
-const session = path.resolve(process.argv[2]);
+const { dir: session } = sessionFromArgs();
 const meta = core.readJson(path.join(session, "session.json"));
 const { tag } = meta;
 const minutes = Number(meta.minutes);
@@ -67,7 +67,7 @@ function keepAwake() {
   const ps = `Add-Type -Namespace W -Name P -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);';
 [W.P]::SetThreadExecutionState(0x80000001) | Out-Null
 while (Get-Process -Id ${process.pid} -ErrorAction SilentlyContinue) { Start-Sleep 30 }`;
-  awake = spawn("powershell", ["-NoProfile", "-WindowStyle", "Hidden", "-Command", ps], { windowsHide: true, stdio: "ignore" });
+  awake = spawn(powershellExe, ["-NoProfile", "-WindowStyle", "Hidden", "-Command", ps], { windowsHide: true, stdio: "ignore" });
   audit("supervisor", "machine.keep_awake", { pid: awake.pid, note: "Windows will not sleep while the session runs (screen may still turn off)" });
 }
 
@@ -153,13 +153,13 @@ function scanForQuota() {
 const restarts = {};
 function startDesk(desk) {
   const n = (restarts[desk] = (restarts[desk] ?? 0) + 1);
-  const p = spawn("node", deskArgs(desk), { cwd: deskDir(desk), env: deskEnv(), windowsHide: true, detached: true,
+  const p = spawn(nodeExe, deskArgs(desk), { cwd: deskDir(desk), env: deskEnv(), windowsHide: true, detached: true,
     stdio: ["ignore", fs.openSync(path.join(session, `${desk}.auto-${n}.console.log`), "a"), fs.openSync(path.join(session, `${desk}.auto-${n}.console.err.log`), "a")] });
   p.unref();
   return p.pid;
 }
 function startCollector() {
-  const p = spawn("node", [path.join(NS, "collect-audit.mjs"), session, tag, pidsFile], { cwd: NS, windowsHide: true, detached: true, stdio: "ignore" });
+  const p = spawn(nodeExe, [path.join(NS, "collect-audit.mjs"), session, tag, pidsFile], { cwd: NS, windowsHide: true, detached: true, stdio: "ignore" });
   p.unref();
   fs.writeFileSync(path.join(session, "collector.pid"), String(p.pid));
   return p.pid;

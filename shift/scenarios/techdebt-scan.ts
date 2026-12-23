@@ -52,7 +52,7 @@ export async function scanTechDebt(dirs: string[]): Promise<TechDebtScanResult> 
     }
   }
 
-  const sortedFiles = Array.from(fileSet).sort();
+  const sortedFiles = Array.from(fileSet).sort((a, b) => a.localeCompare(b));
   const issues: Issue[] = [];
   let scannedFiles = 0;
 
