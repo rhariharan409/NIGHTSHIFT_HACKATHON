@@ -1,0 +1,127 @@
+{
+  "desk": "overnight-incident-watcher",
+  "runId": "20261223-125421-s20261223182421",
+  "startedAt": "2026-12-23T12:54:21.634Z",
+  "logOffset": 16863,
+  "logLines": 85,
+  "errorLines": 10,
+  "incidents": {
+    "TypeError: Cannot read properties of undefined (reading 'street') @ ./src/shipping.js": {
+      "id": "INC-001",
+      "signature": "TypeError: Cannot read properties of undefined (reading 'street') @ ./src/shipping.js",
+      "count": 4,
+      "firstSeen": "2026-12-23T13:19:23.653Z",
+      "lastSeen": "2026-12-23T13:19:23.655Z",
+      "sample": {
+        "ts": "2026-12-23T13:19:23.653Z",
+        "service": "orderapi",
+        "request_id": "b02-007",
+        "route": "/ship",
+        "level": "ERROR",
+        "status": 500,
+        "msg": "unhandled error",
+        "payload": {
+          "route": "/ship",
+          "order": {
+            "id": "m1",
+            "customer": {
+              "name": "Meena"
+            }
+          }
+        },
+        "error": {
+          "name": "TypeError",
+          "message": "Cannot read properties of undefined (reading 'street')",
+          "stack": "TypeError: Cannot read properties of undefined (reading 'street')\n    at shippingLabel (./src/shipping.js:12:39)\n    at handle (./src/server.js:10:21)\n    at E:/Nightshift_hackathon/_github/NIGHTSHIFT_HACKATHON/nightshift-events/overnight-incident-watcher/logsim.mjs:38:15"
+        }
+      },
+      "status": "fix_verified",
+      "action": "Reproduced; Tirion drafted a fix that passes the reproduction and the tests. Waiting for your approval.",
+      "analysis": {
+        "title": "TypeError reading address street in shippingLabel",
+        "what_happened": "Requests to /ship failed with a 500 error because shippingLabel attempted to access properties on an undefined customer address object.",
+        "impact": "Four mobile orders without addresses failed to generate shipping labels, resulting in 500 internal server errors instead of returning the expected 409 status code.",
+        "likely_cause": "The shippingLabel function in src/shipping.js does not check if order.customer.address is present before trying to access its properties.",
+        "suspect_file": "./src/shipping.js",
+        "severity": "medium",
+        "code_fixable": true,
+        "next_steps": [
+          "Update shippingLabel in src/shipping.js to check if address is missing and return null.",
+          "Verify the fix using the provided reproduction script."
+        ],
+        "repro_script": "import assert from 'node:assert/strict';\nimport { shippingLabel } from '../src/shipping.js';\n\nconst orderWithoutAddress = {\n  id: 'm1',\n  customer: { name: 'Meena' }\n};\n\nconst result = shippingLabel(orderWithoutAddress);\nassert.equal(result, null, 'Expected shippingLabel to return null when address is missing');\n"
+      },
+      "fix": {
+        "branch": "incident/INC-001",
+        "status": "verified",
+        "tirion_session": "sess_003cd44b48a9b1d6",
+        "model": "gemini-3.5-flash-lite",
+        "cost_usd": 0.01322,
+        "summary": "Fixed the 500 error in `src/shipping.js` by checking if `order.customer.address` is present before accessing its properties, returning `null` as documented when the address is missing. Added a regression test and confirmed all tests and the reproduction script pass cleanly.",
+        "verified": true,
+        "commit": "53f67e11f2561622595ee333ec1b17eec18c42cf",
+        "sonar": {
+          "status": "skipped"
+        }
+      }
+    },
+    "GatewayTimeout: payment gateway timed out after N ms @ ./src/payments.js": {
+      "id": "INC-002",
+      "signature": "GatewayTimeout: payment gateway timed out after N ms @ ./src/payments.js",
+      "count": 6,
+      "firstSeen": "2026-12-23T14:04:39.403Z",
+      "lastSeen": "2026-12-23T14:04:39.405Z",
+      "sample": {
+        "ts": "2026-12-23T14:04:39.403Z",
+        "service": "orderapi",
+        "request_id": "b03-003",
+        "route": "/pay",
+        "level": "ERROR",
+        "status": 500,
+        "msg": "unhandled error",
+        "payload": {
+          "route": "/pay",
+          "orderId": "p0",
+          "amount": 2500
+        },
+        "error": {
+          "name": "GatewayTimeout",
+          "message": "payment gateway timed out after 3000 ms",
+          "stack": "GatewayTimeout: payment gateway timed out after 3000 ms\n    at charge (./src/payments.js:12:34)\n    at handle (./src/server.js:19:35)\n    at E:/Nightshift_hackathon/_github/NIGHTSHIFT_HACKATHON/nightshift-events/overnight-incident-watcher/logsim.mjs:38:15"
+        }
+      },
+      "status": "needs_human",
+      "action": "Not a code fix in this repository: left for a human, see next steps.",
+      "analysis": {
+        "title": "Payment Gateway Timeout",
+        "what_happened": "Six requests to the /pay route failed with GatewayTimeout errors because the external payment gateway timed out or was unreachable.",
+        "impact": "Customers attempting to complete payments received 500 internal server errors.",
+        "likely_cause": "The external payment dependency experienced downtime or latency issues.",
+        "suspect_file": null,
+        "severity": "medium",
+        "code_fixable": false,
+        "next_steps": [
+          "Check external payment gateway status and health metrics.",
+          "Verify network connectivity between the order service and the payment provider."
+        ],
+        "repro_script": null
+      }
+    }
+  },
+  "fixesUsed": 1,
+  "costUsdMicros": 13220,
+  "lastBurstDone": "b03",
+  "loop": {
+    "startedMs": 1798030463185,
+    "deadlineMs": 1798035863185,
+    "scale": 1,
+    "durationMin": 90,
+    "done": [
+      "b01",
+      "b02",
+      "b03"
+    ],
+    "current": null,
+    "resumes": []
+  }
+}

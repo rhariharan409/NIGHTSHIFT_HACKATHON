@@ -1,0 +1,454 @@
+{
+  "stamp": "20261223-104723",
+  "generated": "2026-12-23T11:19:29.002Z",
+  "window_min": 360,
+  "totals": {
+    "omega_calls": 477,
+    "omega_live": 475,
+    "omega_reused": 2,
+    "omega_gave_up": 2,
+    "omega_roles": [
+      "labeler",
+      "reproducer",
+      "deduper",
+      "analyst",
+      "docs-auditor",
+      "alerts",
+      "drift",
+      "prs",
+      "techdebt",
+      "deps",
+      "flaky"
+    ],
+    "tirion_sessions": 16,
+    "tirion_completed": 15,
+    "tirion_cut_off": 1,
+    "tirion_verification_passed": 9,
+    "tirion_events": 780,
+    "tirion_tool_calls": 73,
+    "tirion_model_steps": 70,
+    "tirion_cost_usd": 0.121981,
+    "verified_fixes": 9,
+    "commits": 9,
+    "approvals_queued": 2,
+    "docs_merged": 4,
+    "html_exports": 16
+  },
+  "omega": {
+    "issue-triage-desk": {
+      "calls": 33,
+      "answered": 31,
+      "answered_live": 29,
+      "reused_after_restart": 2,
+      "retried_attempts": 9,
+      "gave_up": 2,
+      "by_role": {
+        "labeler": 13,
+        "reproducer": 7,
+        "deduper": 11
+      },
+      "by_model": {
+        "gemini-3.5-flash-lite": 28,
+        "gemini-3.1-flash-lite": 1
+      },
+      "avg_ms": 4268,
+      "omega_run_ids": 0,
+      "tools": {}
+    },
+    "overnight-incident-watcher": {
+      "calls": 3,
+      "answered": 3,
+      "answered_live": 3,
+      "reused_after_restart": 0,
+      "retried_attempts": 0,
+      "gave_up": 0,
+      "by_role": {
+        "analyst": 3
+      },
+      "by_model": {
+        "gemini-3.5-flash-lite": 3
+      },
+      "avg_ms": 6823,
+      "omega_run_ids": 0,
+      "tools": {}
+    },
+    "docs-drift-fixer": {
+      "calls": 5,
+      "answered": 5,
+      "answered_live": 5,
+      "reused_after_restart": 0,
+      "retried_attempts": 0,
+      "gave_up": 0,
+      "by_role": {
+        "docs-auditor": 5
+      },
+      "by_model": {
+        "gemini-3.5-flash-lite": 5
+      },
+      "avg_ms": 3501,
+      "omega_run_ids": 0,
+      "tools": {}
+    },
+    "six-events": {
+      "calls": 438,
+      "answered": 438,
+      "answered_live": 438,
+      "reused_after_restart": 0,
+      "retried_attempts": 0,
+      "gave_up": 0,
+      "by_role": {
+        "alerts": 73,
+        "drift": 73,
+        "prs": 73,
+        "techdebt": 73,
+        "deps": 73,
+        "flaky": 73
+      },
+      "by_model": {},
+      "avg_ms": null,
+      "omega_run_ids": 438,
+      "tools": {
+        "watch_alerts": 73,
+        "watch_drift": 73,
+        "watch_prs": 73,
+        "watch_techdebt": 73,
+        "watch_deps": 73,
+        "watch_flaky": 73
+      }
+    }
+  },
+  "tirion": {
+    "by_desk": {
+      "issue-triage-desk": {
+        "results": 3,
+        "failed_attempts": 0,
+        "sessions": [
+          "sess_423021db5aa44b93",
+          "sess_4832d0a6b143691e",
+          "sess_140b92104ff67431"
+        ],
+        "tool_calls": 30,
+        "tool_successes": 27,
+        "model_steps": 27,
+        "cost_usd": 0.037261,
+        "by_model": {
+          "gemini-3.5-flash-lite": 3
+        },
+        "verified_fixes": 3,
+        "unverified_fixes": 0,
+        "commits": 3,
+        "docs_merged": 0,
+        "approvals_queued": 0
+      },
+      "overnight-incident-watcher": {
+        "results": 2,
+        "failed_attempts": 0,
+        "sessions": [
+          "sess_bedc70d0e3fb86c7",
+          "sess_17226edb75a958f0"
+        ],
+        "tool_calls": 19,
+        "tool_successes": 17,
+        "model_steps": 18,
+        "cost_usd": 0.025777,
+        "by_model": {
+          "gemini-3.5-flash-lite": 2
+        },
+        "verified_fixes": 2,
+        "unverified_fixes": 0,
+        "commits": 2,
+        "docs_merged": 0,
+        "approvals_queued": 2
+      },
+      "docs-drift-fixer": {
+        "results": 4,
+        "failed_attempts": 0,
+        "sessions": [
+          "sess_eb874055dba7c780",
+          "sess_2cc24621a8d6f7b6",
+          "sess_27f60b8a40e3db52",
+          "sess_9731b7d084976b3a"
+        ],
+        "tool_calls": 24,
+        "tool_successes": 24,
+        "model_steps": 25,
+        "cost_usd": 0.040785,
+        "by_model": {
+          "gemini-3.5-flash-lite": 4
+        },
+        "verified_fixes": 4,
+        "unverified_fixes": 0,
+        "commits": 4,
+        "docs_merged": 4,
+        "approvals_queued": 0
+      },
+      "six-events": {
+        "results": 6,
+        "failed_attempts": 0,
+        "sessions": [],
+        "tool_calls": 0,
+        "tool_successes": 0,
+        "model_steps": 0,
+        "cost_usd": 0,
+        "by_model": {},
+        "verified_fixes": 0,
+        "unverified_fixes": 0,
+        "commits": 0,
+        "docs_merged": 0,
+        "approvals_queued": 0,
+        "reviews_drafted": 6,
+        "reviews_reused": 432
+      }
+    },
+    "sessions": [
+      {
+        "id": "sess_eb874055dba7c780",
+        "desk": "docs-drift-fixer",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "docs/after-PR-11",
+        "events": 57,
+        "cost": "$0.010108 (estimate)",
+        "call_pricing": "complete (8 of 8 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T05:17:47Z",
+        "ended": "2026-12-23T05:18:08Z",
+        "task": "Pull request PR-11 (\"Rename slugify to toSlug\") was just merged into this repository (mathkit, a JavaScript ES-module library), and the docs"
+      },
+      {
+        "id": "sess_dfe516a2ef7ad807",
+        "desk": "six-events",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": null,
+        "events": 12,
+        "cost": "$0.001924 (estimate)",
+        "call_pricing": "complete (1 of 1 call priced)",
+        "resumable": "+ ok",
+        "verification": "not_started",
+        "started": "2026-12-23T05:17:49Z",
+        "ended": "2026-12-23T05:17:57Z",
+        "task": "Draft a diagnostic runbook for the named service. Include read-only observations, escalation and recovery criteria only. Never recommend res"
+      },
+      {
+        "id": "sess_c1c7860e63366421",
+        "desk": "issue-triage-desk",
+        "status": "cut off by pull-plug, redone",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "fix/issue-101",
+        "events": 49,
+        "cost": "$0.006880 (estimate)",
+        "call_pricing": "complete (5 of 5 calls priced)",
+        "resumable": "+ ok",
+        "verification": null,
+        "started": "2026-12-23T05:17:49Z",
+        "ended": null,
+        "task": "You are drafting a fix for GitHub issue #101 in this repository (tinyshop, a JavaScript ES-module shop library; money is integer cents)."
+      },
+      {
+        "id": "sess_423021db5aa44b93",
+        "desk": "issue-triage-desk",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "fix/issue-101",
+        "events": 95,
+        "cost": "$0.013177 (estimate)",
+        "call_pricing": "complete (11 of 11 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T05:18:43Z",
+        "ended": "2026-12-23T05:19:18Z",
+        "task": "You are drafting a fix for GitHub issue #101 in this repository (tinyshop, a JavaScript ES-module shop library; money is integer cents)."
+      },
+      {
+        "id": "sess_60915b6eb1b26dc4",
+        "desk": "six-events",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": null,
+        "events": 11,
+        "cost": "$0.001865 (estimate)",
+        "call_pricing": "complete (1 of 1 call priced)",
+        "resumable": "+ ok",
+        "verification": "not_started",
+        "started": "2026-12-23T05:18:47Z",
+        "ended": "2026-12-23T05:18:53Z",
+        "task": "Write the verification and rollback section of a reconciliation PR. The app renders all observed and desired values. Do not give numbers, a "
+      },
+      {
+        "id": "sess_c80bf191d0d7dcb2",
+        "desk": "six-events",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": null,
+        "events": 11,
+        "cost": "$0.001904 (estimate)",
+        "call_pricing": "complete (1 of 1 call priced)",
+        "resumable": "+ ok",
+        "verification": "not_started",
+        "started": "2026-12-23T05:19:12Z",
+        "ended": "2026-12-23T05:19:18Z",
+        "task": "Give a concise PR troubleshooting checklist. State what to inspect and how to verify a fix. Root cause and project toolchain are unknown. Om"
+      },
+      {
+        "id": "sess_6c526a13338ae044",
+        "desk": "six-events",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": null,
+        "events": 14,
+        "cost": "$0.001837 (estimate)",
+        "call_pricing": "complete (1 of 1 call priced)",
+        "resumable": "+ ok",
+        "verification": "not_started",
+        "started": "2026-12-23T05:19:36Z",
+        "ended": "2026-12-23T05:19:44Z",
+        "task": "Give a concise tech debt remediation summary. State what to inspect and how to verify improvements. Root cause and project toolchain are unk"
+      },
+      {
+        "id": "sess_2fd5740e1be146ed",
+        "desk": "six-events",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": null,
+        "events": 11,
+        "cost": "$0.001853 (estimate)",
+        "call_pricing": "complete (1 of 1 call priced)",
+        "resumable": "+ ok",
+        "verification": "not_started",
+        "started": "2026-12-23T05:20:03Z",
+        "ended": "2026-12-23T05:20:10Z",
+        "task": "Give a concise dependency update summary. State what to inspect and how to verify upgrades. Root cause and project toolchain are unknown. Om"
+      },
+      {
+        "id": "sess_cb6cc26528d9d1bc",
+        "desk": "six-events",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": null,
+        "events": 11,
+        "cost": "$0.001895 (estimate)",
+        "call_pricing": "complete (1 of 1 call priced)",
+        "resumable": "+ ok",
+        "verification": "not_started",
+        "started": "2026-12-23T05:20:29Z",
+        "ended": "2026-12-23T05:20:35Z",
+        "task": "Give a concise flaky and broken test remediation summary. State what to inspect and how to verify stability. Root cause and project toolchai"
+      },
+      {
+        "id": "sess_4832d0a6b143691e",
+        "desk": "issue-triage-desk",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "fix/issue-102",
+        "events": 87,
+        "cost": "$0.012658 (estimate)",
+        "call_pricing": "complete (10 of 10 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T05:20:46Z",
+        "ended": "2026-12-23T05:21:13Z",
+        "task": "You are drafting a fix for GitHub issue #102 in this repository (tinyshop, a JavaScript ES-module shop library; money is integer cents)."
+      },
+      {
+        "id": "sess_bedc70d0e3fb86c7",
+        "desk": "overnight-incident-watcher",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "incident/INC-001",
+        "events": 88,
+        "cost": "$0.012801 (estimate)",
+        "call_pricing": "complete (10 of 10 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T05:43:48Z",
+        "ended": "2026-12-23T05:44:15Z",
+        "task": "You are drafting a fix for production incident INC-001 in this repository (orderapi, a JavaScript ES-module order service; money is integer "
+      },
+      {
+        "id": "sess_140b92104ff67431",
+        "desk": "issue-triage-desk",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "fix/issue-104",
+        "events": 79,
+        "cost": "$0.011426 (estimate)",
+        "call_pricing": "complete (9 of 9 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T05:58:51Z",
+        "ended": "2026-12-23T05:59:14Z",
+        "task": "You are drafting a fix for GitHub issue #104 in this repository (tinyshop, a JavaScript ES-module shop library; money is integer cents)."
+      },
+      {
+        "id": "sess_2cc24621a8d6f7b6",
+        "desk": "docs-drift-fixer",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "docs/after-PR-12",
+        "events": 46,
+        "cost": "$0.008439 (estimate)",
+        "call_pricing": "complete (6 of 6 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T06:18:51Z",
+        "ended": "2026-12-23T06:19:19Z",
+        "task": "Pull request PR-12 (\"round() now defaults to whole numbers\") was just merged into this repository (mathkit, a JavaScript ES-module library),"
+      },
+      {
+        "id": "sess_17226edb75a958f0",
+        "desk": "overnight-incident-watcher",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "incident/INC-003",
+        "events": 81,
+        "cost": "$0.012976 (estimate)",
+        "call_pricing": "complete (10 of 10 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T07:47:51Z",
+        "ended": "2026-12-23T07:48:20Z",
+        "task": "You are drafting a fix for production incident INC-003 in this repository (orderapi, a JavaScript ES-module order service; money is integer "
+      },
+      {
+        "id": "sess_27f60b8a40e3db52",
+        "desk": "docs-drift-fixer",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "docs/after-PR-14",
+        "events": 56,
+        "cost": "$0.011641 (estimate)",
+        "call_pricing": "complete (7 of 7 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T08:17:48Z",
+        "ended": "2026-12-23T08:18:48Z",
+        "task": "Pull request PR-14 (\"Add clamp(value, min, max)\") was just merged into this repository (mathkit, a JavaScript ES-module library), and the do"
+      },
+      {
+        "id": "sess_9731b7d084976b3a",
+        "desk": "docs-drift-fixer",
+        "status": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "branch": "docs/after-PR-15",
+        "events": 72,
+        "cost": "$0.010597 (estimate)",
+        "call_pricing": "complete (8 of 8 calls priced)",
+        "resumable": "+ ok",
+        "verification": "passed",
+        "started": "2026-12-23T09:18:10Z",
+        "ended": "2026-12-23T09:18:36Z",
+        "task": "Pull request PR-15 (\"Replace sum() with total()\") was just merged into this repository (mathkit, a JavaScript ES-module library), and the do"
+      }
+    ],
+    "session_audit": {
+      "scanned": 16,
+      "with_exact_evidence": 10,
+      "critical": 0,
+      "high": 0,
+      "findings": 0
+    },
+    "session_audit_line": "16 sessions scanned, 10 with exact evidence, 0 critical / 0 high findings, 0 findings in total"
+  }
+}

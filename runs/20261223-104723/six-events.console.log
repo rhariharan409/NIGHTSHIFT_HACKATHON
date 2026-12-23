@@ -1,0 +1,10 @@
+2026-12-23T05:17:30.963Z demo shift started
+2026-12-23T05:17:31.381Z demo Omega watch_alerts run_8d42b8c6-ed9e-4bc6-b817-1612246e09c0
+2026-12-23T05:17:31.437Z demo alerts collected 1
+2026-12-23T05:17:31.440Z demo alerts review started 20eb9a4188c9
+2026-12-23T05:17:58.163Z demo Omega tirion_alerts run_99997b27-3f52-4135-98fb-bce8906ae1bf
+2026-12-23T05:17:58.217Z demo alerts reviewed 20eb9a4188c9
+2026-12-23T05:17:58.230Z demo alerts checkpoint saved
+2026-12-23T05:17:58.258Z demo Omega watch_drift run_f98cabbd-ad08-4a45-80f8-e29101d2d5f1
+2026-12-23T05:17:58.268Z demo drift collected 1
+2026-12-23T05:17:58.271Z demo drift review started 701d35869dbe

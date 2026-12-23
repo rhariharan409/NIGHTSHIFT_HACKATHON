@@ -1,0 +1,5 @@
+2026-12-23T12:54:21.838Z supervisor         supervisor.start
+2026-12-23T12:54:21.857Z supervisor         machine.keep_awake
+2026-12-23T13:31:24.959Z supervisor         desk.auto_restarted [sonar-fix-desk]
+2026-12-23T14:24:45.317Z supervisor         session.finished
+2026-12-23T14:24:45.544Z supervisor         morning_report.written
