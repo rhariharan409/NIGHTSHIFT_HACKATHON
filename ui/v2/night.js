@@ -12,7 +12,7 @@ function ago(ts) {
   const s = Math.max(0, Math.round((Date.now() - Date.parse(ts)) / 1000));
   return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s / 60)}m ago` : `${(s / 3600).toFixed(1)}h ago`;
 }
-function hm(min) { if (min == null || isNaN(min)) return '-'; const m = Math.max(0, Math.round(min)); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; }
+function hm(min) { if (min == null || Number.isNaN(min)) return '-'; const m = Math.max(0, Math.round(min)); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; }
 
 function sessionState(st) {
   const anyRunning = st.events.some((e) => e.running);
