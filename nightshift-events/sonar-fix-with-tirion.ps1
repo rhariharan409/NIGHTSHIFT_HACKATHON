@@ -5,6 +5,9 @@
 #   .\sonar-fix-with-tirion.ps1 -DryRun         # show the issues and the prompt, change nothing
 #   .\sonar-fix-with-tirion.ps1 -PullRequest 17 # only wait for SonarQube's gate on PR #17
 #
+# After the push it opens the pull-request page, finds the PR you create by itself
+# and checks SonarQube every 10 seconds, so there is nothing to type while it waits.
+#
 # 1. Reads the open SonarQube Cloud issues on main (public API, no token needed).
 # 2. Starts a branch from origin/main and hands exactly those issues to Tirion.
 # 3. Runs the typecheck and the tests on Tirion's change; stops if anything fails.
@@ -27,17 +30,29 @@ $Sonar = "https://sonarcloud.io/api"
 
 function Write-Step([string]$n, [string]$text) { Write-Host ""; Write-Host "== $n. $text ==" -ForegroundColor Cyan }
 
+# Find the open pull request for a branch on GitHub (public API, no token), checking every 10 s.
+function Find-PullRequest([string]$branch) {
+  $owner = $GitHubRepo.Split("/")[0]
+  for ($i = 0; $i -lt 90; $i++) {
+    try { $prs = @(Invoke-RestMethod "https://api.github.com/repos/$GitHubRepo/pulls?state=open&head=$($owner):$branch") } catch { $prs = @() }
+    if ($prs.Count -gt 0) { Write-Host "  found pull request #$($prs[0].number): $($prs[0].title)" -ForegroundColor Green; return [int]$prs[0].number }
+    if ($i % 3 -eq 0) { Write-Host "  waiting for you to click 'Create pull request' (checking every 10 s)" }
+    Start-Sleep -Seconds 10
+  }
+  return 0
+}
+
 function Wait-Gate([int]$pr) {
   Write-Step 5 "Waiting for SonarQube's quality gate on pull request #$pr"
-  for ($i = 0; $i -lt 40; $i++) {
+  for ($i = 0; $i -lt 120; $i++) {
     try { $s = (Invoke-RestMethod "$Sonar/qualitygates/project_status?projectKey=$Project&pullRequest=$pr").projectStatus } catch { $s = $null }
     if ($s -and $s.status -ne "NONE") {
       foreach ($c in $s.conditions) { Write-Host ("  {0,-6} {1,-36} {2}" -f $c.status, $c.metricKey, $c.actualValue) }
       if ($s.status -eq "OK") { Write-Host "Quality gate PASSED on PR #$pr. It is safe to merge." -ForegroundColor Green; return }
       Write-Host "Quality gate FAILED on PR #$pr. Do not merge; fix what it lists first." -ForegroundColor Red; return
     }
-    Write-Host "  no SonarQube result for PR #$pr yet; checking again in 30 s"
-    Start-Sleep -Seconds 30
+    if ($i % 3 -eq 0) { Write-Host "  SonarQube is still analysing PR #$pr (checking every 10 s)" }
+    Start-Sleep -Seconds 10
   }
   Write-Host "Gave up waiting after 20 minutes. Check the PR's SonarQube check on GitHub." -ForegroundColor Yellow
 }
@@ -113,5 +128,7 @@ try {
   Start-Process $url
 } finally { Pop-Location }
 
-$n = Read-Host "After you create the pull request, type its number to wait for SonarQube's gate (or press Enter to skip)"
-if ($n -match '^\d+$') { Wait-Gate ([int]$n) }
+Write-Host ""
+Write-Host "Create the pull request in the browser; this script finds it by itself." -ForegroundColor Yellow
+$pr = Find-PullRequest $branch
+if ($pr -gt 0) { Wait-Gate $pr } else { Write-Host "No pull request found for $branch after 15 minutes. Run again with -PullRequest <number>." -ForegroundColor Yellow }
